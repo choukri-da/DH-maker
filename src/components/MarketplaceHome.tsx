@@ -25,7 +25,7 @@ export function MarketplaceHome({ products }: { products: Product[] }) {
     () => [...products].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()),
     [products]
   );
-  const latestProducts = showAllNew ? newestFirst : newestFirst.slice(0, 8);
+  const latestProducts = showAllNew ? newestFirst : newestFirst.slice(0, 12);
   const heroProduct = newestFirst[0];
 
   const filteredProducts = useMemo(() => {
@@ -50,20 +50,20 @@ export function MarketplaceHome({ products }: { products: Product[] }) {
   return (
     <main className="min-h-screen overflow-hidden bg-[#f5f5f2] text-[#171717]">
       <div className="mx-auto max-w-[1480px] px-4 pb-24 pt-5 sm:px-7 lg:px-10">
-        <section className="relative isolate min-h-[430px] overflow-hidden rounded-[2rem] bg-[#e8e8e5] sm:min-h-[500px]">
+        <section className="relative isolate min-h-[430px] overflow-hidden rounded-[2rem] bg-[#eeece7] sm:min-h-[540px]">
           <div className="absolute inset-0 -z-20 bg-[radial-gradient(circle_at_78%_42%,#ffffff_0%,#e7e7e3_42%,#d8d8d3_100%)]" />
           {heroProduct?.image_url ? (
             <img src={heroProduct.image_url || "/product-placeholder.svg"} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/product-placeholder.svg"; }} alt={heroProduct.name} className="absolute right-[-8%] top-1/2 -z-10 h-[88%] w-[68%] -translate-y-1/2 object-contain mix-blend-multiply sm:right-[1%] sm:w-[58%]" />
           ) : (
             <img src="https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=1400&q=90" alt="Sélection d'équipements et accessoires" className="absolute right-[-8%] top-1/2 -z-10 h-[90%] w-[70%] -translate-y-1/2 object-contain mix-blend-multiply sm:right-[1%] sm:w-[58%]" />
           )}
-          <div className="relative z-10 flex min-h-[430px] max-w-[660px] flex-col items-start justify-center px-7 py-12 sm:min-h-[500px] sm:px-14 lg:px-16">
+          <div className="relative z-10 flex min-h-[430px] max-w-[700px] flex-col items-start justify-center px-7 py-12 sm:min-h-[540px] sm:px-14 lg:px-16">
             <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-black/10 bg-white/60 px-4 py-2 text-[10px] font-bold uppercase tracking-[.2em] text-neutral-600 backdrop-blur">
               <Sparkles className="h-3.5 w-3.5" /> D.H-maker · Le shop
             </span>
             <p className="mb-2 text-sm font-medium text-neutral-500 sm:text-base">{heroProduct ? 'À découvrir en ce moment' : 'Tout ce qu’il vous faut, au même endroit'}</p>
-            <h1 className="max-w-[590px] text-balance text-[clamp(2.8rem,6.2vw,5.8rem)] font-semibold leading-[.96] tracking-[-.075em] text-[#151515]">
-              Les bons choix. <span className="text-[#8b8b80]">Au quotidien.</span>
+            <h1 className="max-w-[590px] text-balance text-[clamp(3rem,6.8vw,6.2rem)] font-semibold leading-[.96] tracking-[-.075em] text-[#151515]">
+              Tout ce qu’il vous faut. <span className="text-[#b35d3c]">Bien choisi.</span>
             </h1>
             <p className="mt-6 max-w-[390px] text-sm leading-6 text-neutral-600 sm:text-base">
               Accessoires, équipements et essentiels pour la maison, la voiture et vos loisirs.
@@ -123,13 +123,13 @@ export function MarketplaceHome({ products }: { products: Product[] }) {
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="mb-3 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.22em] text-[#b35d3c]"><Sparkles className="h-3.5 w-3.5" /> Fraîchement ajoutés</p>
-              <h2 className="text-3xl font-semibold tracking-[-.055em] sm:text-5xl">Les nouveautés.</h2>
-              <p className="mt-3 text-sm text-neutral-500">Les derniers accessoires et équipements arrivés sur la boutique.</p>
+              <h2 className="text-4xl font-semibold tracking-[-.045em] sm:text-6xl">Les nouveautés.</h2>
+              <p className="mt-3 text-sm text-neutral-500">Une sélection fraîche, renouvelée au fil des arrivages.</p>
             </div>
-            {products.length > 8 && <button onClick={() => setShowAllNew(!showAllNew)} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-neutral-300 bg-white px-5 text-xs font-semibold transition hover:border-neutral-900">{showAllNew ? 'Voir moins' : 'Tout voir'} <ArrowRight className="h-4 w-4" /></button>}
+            {products.length > 12 && <button onClick={() => setShowAllNew(!showAllNew)} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-neutral-300 bg-white px-5 text-xs font-semibold transition hover:border-neutral-900">{showAllNew ? 'Voir moins' : 'Tout voir'} <ArrowRight className="h-4 w-4" /></button>}
           </div>
           {latestProducts.length ? (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
               {latestProducts.map((product) => <ProductCard key={product.id} product={product} compact />)}
             </div>
           ) : (
