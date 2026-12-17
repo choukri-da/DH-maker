@@ -5,6 +5,10 @@ export const PRODUCT_CATEGORIES = [
   'Kitchen Accessories',
   'Garden & Outdoor',
   'Tools & DIY',
+  'Heating & Cooling',
+  'Plumbing & Bathroom',
+  'Motorcycle & Bicycle',
+  'Electronics & Security',
 ] as const;
 
 export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
@@ -96,6 +100,55 @@ export const CATEGORY_TREE: CategoryMeta[] = [
       { name: 'Hand Tools', image: 'https://images.unsplash.com/photo-1581147036324-c1c89c2c8b5c?auto=format&fit=crop&w=400&q=80' },
       { name: 'Workshop Equipment', image: 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=400&q=80' },
       { name: 'Electrical Supplies', image: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=400&q=80' },
+    ],
+  },
+
+  {
+    name: 'Heating & Cooling',
+    slug: 'heating-cooling',
+    description: 'Climatisez et chauffez vos espaces avec des appareils et accessoires adaptés.',
+    image: 'https://images.unsplash.com/photo-1631545806609-7e3c6b4c9e8b?auto=format&fit=crop&w=600&q=85',
+    subcategories: [
+      { name: 'Air Conditioners', image: 'https://images.unsplash.com/photo-1631545806609-7e3c6b4c9e8b?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Fans & Ventilation', image: 'https://images.unsplash.com/photo-1581276879432-15e50529f34b?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Heaters', image: 'https://images.unsplash.com/photo-1615874694520-474822394e73?auto=format&fit=crop&w=400&q=80' },
+      { name: 'AC Accessories', image: 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=400&q=80' },
+    ],
+  },
+  {
+    name: 'Plumbing & Bathroom',
+    slug: 'plumbing-bathroom',
+    description: 'Robinetterie, accessoires de salle de bain et matériel de plomberie.',
+    image: 'https://images.unsplash.com/photo-1620626011761-996317b8d101?auto=format&fit=crop&w=600&q=85',
+    subcategories: [
+      { name: 'Faucets & Taps', image: 'https://images.unsplash.com/photo-1620626011761-996317b8d101?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Shower Accessories', image: 'https://images.unsplash.com/photo-1620626011761-996317b8d101?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Bathroom Storage', image: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Pipes & Fittings', image: 'https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=400&q=80' },
+    ],
+  },
+  {
+    name: 'Motorcycle & Bicycle',
+    slug: 'motorcycle-bicycle',
+    description: 'Accessoires, pièces et équipements pour motos et vélos.',
+    image: 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=600&q=85',
+    subcategories: [
+      { name: 'Motorcycle Accessories', image: 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Bicycle Accessories', image: 'https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Helmets & Protection', image: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Parts & Maintenance', image: 'https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=400&q=80' },
+    ],
+  },
+  {
+    name: 'Electronics & Security',
+    slug: 'electronics-security',
+    description: 'Petits équipements électroniques, surveillance et sécurité.',
+    image: 'https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=600&q=85',
+    subcategories: [
+      { name: 'Cameras & Surveillance', image: 'https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Smart Home', image: 'https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Cables & Chargers', image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Small Electronics', image: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=400&q=80' },
     ],
   },
 ];
