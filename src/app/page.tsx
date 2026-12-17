@@ -23,15 +23,10 @@ async function ProductLoader() {
     );
   }
 
-  const accessoryProducts = ((products ?? []) as Product[]).filter((product) => {
-    const realEstate = /\b(villa|apartment|appartement|house|property|immobilier|rent|rental|for sale|à vendre|vente)\b/i;
-    const rentalDescription = /(bien immobilier|location immobilière|maison à louer|appartement à louer)/i;
-    return !realEstate.test(product.name) &&
-      !realEstate.test(product.category) &&
-      !rentalDescription.test(product.description ?? '');
-  });
+  // Display every product returned by Supabase; do not hide items based on category labels.
+  const visibleProducts = (products ?? []) as Product[];
 
-  return <MarketplaceHome products={accessoryProducts} />;
+  return <MarketplaceHome products={visibleProducts} />;
 }
 
 export default function HomePage() {
