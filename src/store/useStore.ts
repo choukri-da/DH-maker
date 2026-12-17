@@ -88,6 +88,7 @@ export const useStore = create<AppState>()(
     }),
     {
       name: 'dh-maker-storage',
+      skipHydration: true,
       partialize: (state) => ({ cart: state.cart, favorites: state.favorites }),
     }
   )
