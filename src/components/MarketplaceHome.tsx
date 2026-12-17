@@ -53,7 +53,7 @@ export function MarketplaceHome({ products }: { products: Product[] }) {
         <section className="relative isolate min-h-[430px] overflow-hidden rounded-[2rem] bg-[#e8e8e5] sm:min-h-[500px]">
           <div className="absolute inset-0 -z-20 bg-[radial-gradient(circle_at_78%_42%,#ffffff_0%,#e7e7e3_42%,#d8d8d3_100%)]" />
           {heroProduct?.image_url ? (
-            <img src={heroProduct.image_url} alt={heroProduct.name} className="absolute right-[-8%] top-1/2 -z-10 h-[88%] w-[68%] -translate-y-1/2 object-contain mix-blend-multiply sm:right-[1%] sm:w-[58%]" />
+            <img src={heroProduct.image_url || "/product-placeholder.svg"} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/product-placeholder.svg"; }} alt={heroProduct.name} className="absolute right-[-8%] top-1/2 -z-10 h-[88%] w-[68%] -translate-y-1/2 object-contain mix-blend-multiply sm:right-[1%] sm:w-[58%]" />
           ) : (
             <img src="https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=1400&q=90" alt="Sélection d'équipements et accessoires" className="absolute right-[-8%] top-1/2 -z-10 h-[90%] w-[70%] -translate-y-1/2 object-contain mix-blend-multiply sm:right-[1%] sm:w-[58%]" />
           )}
@@ -104,7 +104,7 @@ export function MarketplaceHome({ products }: { products: Product[] }) {
               const wide = index === 0 || index === 5;
               return (
                 <Link key={category.slug} href={`/category/${category.slug}`} className={`group relative isolate min-h-[190px] overflow-hidden rounded-[1.35rem] bg-neutral-300 sm:min-h-[220px] ${wide ? 'sm:col-span-2' : 'sm:col-span-1'}`}>
-                  <img src={category.image} alt={category.name} loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover transition duration-700 group-hover:scale-110" />
+                  <img src={category.image || "/category-placeholder.svg"} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/category-placeholder.svg"; }} alt={category.name} loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover transition duration-700 group-hover:scale-110" />
                   <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/15 to-transparent transition group-hover:from-black/85" />
                   <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
                     <p className="mb-1 text-[9px] font-bold uppercase tracking-[.2em] text-white/70">{String(index + 1).padStart(2, '0')} / D.H-maker</p>
