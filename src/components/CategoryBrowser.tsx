@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { CategoryMeta, Product } from '@/types/database';
 import { ProductCard } from './ProductCard';
+import { useStore } from '@/store/useStore';
 
 export function CategoryBrowser({
   category,
@@ -14,10 +15,19 @@ export function CategoryBrowser({
   products: Product[];
 }) {
   const [subcategory, setSubcategory] = useState<string | null>(null);
-  const visibleProducts = useMemo(
-    () => products.filter((product) => !subcategory || product.subcategory === subcategory),
-    [products, subcategory]
-  );
+  const searchQuery = useStore((state) => state.searchQuery);
+  const visibleProducts = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    return products.filter((product) => {
+      const matchesSubcategory = !subcategory || product.subcategory === subcategory;
+      const matchesSearch =
+        !query ||
+        product.name.toLowerCase().includes(query) ||
+        product.description.toLowerCase().includes(query) ||
+        (product.subcategory ?? '').toLowerCase().includes(query);
+      return matchesSubcategory && matchesSearch;
+    });
+  }, [products, searchQuery, subcategory]);
 
   return (
     <main className="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
@@ -89,7 +99,7 @@ export function CategoryBrowser({
         <div className="flex items-end justify-between border-b border-zinc-200 pb-4">
           <div>
             <h2 className="text-xl font-bold text-zinc-950">
-              {subcategory ?? 'All products'}
+              {searchQuery.trim() ? 'Search results' : subcategory ?? 'All products'}
             </h2>
             <p className="mt-1 text-xs text-zinc-500">
               {visibleProducts.length} {visibleProducts.length === 1 ? 'product' : 'products'}
