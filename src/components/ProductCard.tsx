@@ -13,11 +13,11 @@ export function ProductCard({ product, isNew = false, compact = false }: { produ
 
   if (compact) {
     return (
-      <article className="group overflow-hidden rounded-2xl border border-neutral-200 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-lg">
-        <div className="aspect-[1.15/1] overflow-hidden bg-neutral-100">
-          <img src={product.image_url || "/product-placeholder.svg"} alt={product.name} loading="lazy" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/product-placeholder.svg"; }} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+      <article className="group overflow-hidden rounded-[1.35rem] bg-white transition duration-500 hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(0,0,0,.09)]">
+        <div className="aspect-square overflow-hidden bg-[#efeee9] p-3 sm:p-4">
+          <img src={product.image_url || "/product-placeholder.svg"} alt={product.name} loading="lazy" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/product-placeholder.svg"; }} className="h-full w-full rounded-xl object-cover transition duration-700 group-hover:scale-[1.04]" />
         </div>
-        <h3 className="truncate px-4 py-3 text-sm font-semibold text-neutral-900">{product.name}</h3>
+        <h3 className="truncate px-4 pb-4 pt-3 text-sm font-semibold tracking-[-.02em] text-neutral-900 sm:px-5 sm:pb-5">{product.name}</h3>
       </article>
     );
   }
