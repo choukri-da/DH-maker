@@ -23,8 +23,8 @@ export function ProductCard({ product, isNew = false, compact = false }: { produ
   }
 
   return (
-    <article className="group flex min-w-0 flex-col overflow-hidden rounded-[1.35rem] border border-black/[.055] bg-white transition duration-500 hover:-translate-y-1 hover:shadow-[0_22px_55px_rgba(0,0,0,.09)]">
-      <div className="relative aspect-[1.18/1] overflow-hidden bg-neutral-100">
+    <article className="group flex min-w-0 flex-col overflow-hidden rounded-[1.5rem] border border-black/[.055] bg-white transition duration-500 hover:-translate-y-1 hover:shadow-[0_24px_60px_rgba(0,0,0,.10)]">
+      <div className="relative aspect-square overflow-hidden bg-[#f2f2ef]">
         <img src={product.image_url} alt={product.name} loading="lazy" className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.045]" />
         <div className="absolute left-3.5 top-3.5 flex items-center gap-2">
           {isNew && <span className="rounded-full bg-white/90 px-3 py-1.5 text-[10px] font-semibold tracking-wide text-neutral-800 shadow-sm backdrop-blur">Just added</span>}
@@ -37,7 +37,7 @@ export function ProductCard({ product, isNew = false, compact = false }: { produ
       </div>
 
       <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <p className="text-[10px] font-semibold uppercase tracking-[.16em] text-[#8a6b48]">{product.subcategory ?? product.category}</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[.16em] text-[#b35d3c]">{product.subcategory ?? product.category}</p>
         <h3 className="mt-2 line-clamp-1 text-[15px] font-semibold tracking-[-.025em] text-neutral-900">{product.name}</h3>
         <p className="mt-2 flex items-center gap-1.5 text-xs text-neutral-400"><MapPin className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{product.location ?? 'Annaba, Algeria'}</span></p>
         <div className="mt-5 flex items-end justify-between gap-2 border-t border-neutral-100 pt-4">
@@ -46,7 +46,7 @@ export function ProductCard({ product, isNew = false, compact = false }: { produ
             <p className="mt-0.5 truncate text-lg font-semibold tracking-[-.04em] text-neutral-900">${priceFormatter.format(Number(product.price))}</p>
             <p className="mt-0.5 text-[10px] text-neutral-400">{inStock ? `${product.stock_quantity} available` : 'Out of stock'}</p>
           </div>
-          <button type="button" disabled={!inStock} onClick={() => addToCart(product)} className="inline-flex shrink-0 items-center gap-2 rounded-full bg-neutral-900 px-4 py-2.5 text-[11px] font-semibold text-white transition hover:bg-neutral-700 disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-500">
+          <button type="button" disabled={!inStock} onClick={() => addToCart(product)} className="inline-flex shrink-0 items-center gap-2 rounded-full bg-neutral-900 px-4 py-2.5 text-[11px] font-semibold text-white transition hover:bg-[#b35d3c] disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-500">
             <ShoppingBag className="h-3.5 w-3.5" /> Add
           </button>
         </div>
