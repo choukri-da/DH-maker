@@ -25,7 +25,7 @@ export interface CategoryMeta {
 export const CATEGORY_TREE: CategoryMeta[] = [
   {
     name: 'Home & Household',
-    image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=600&q=85',
+    image: 'https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=600&q=85',
     subcategories: [
       { name: 'Home Organization', image: 'https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=400&q=80' },
       { name: 'Kitchen Accessories', image: 'https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=400&q=80' },
