@@ -19,20 +19,30 @@ export default function AuthPage() {
     setLoading(true);
     setMessage(null);
 
-    if (isSignUp) {
-      const { error } = await supabase.auth.signUp({ email, password });
-      if (error) setMessage(error.message);
-      else setMessage('Check your email to confirm your account.');
-    } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) setMessage(error.message);
-      else {
-        router.push('/');
-        router.refresh();
+    try {
+      if (isSignUp) {
+        const { error } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+        });
+        if (error) setMessage(error.message);
+        else setMessage('Check your email to confirm your account.');
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
+        if (error) setMessage(error.message);
+        else {
+          router.push('/');
+          router.refresh();
+        }
       }
+    } catch {
+      setMessage('Unable to connect. Please try again.');
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   };
 
   return (
