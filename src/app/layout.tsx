@@ -9,7 +9,7 @@ import { CartDrawer } from '@/components/CartDrawer';
 export const metadata: Metadata = {
   title: 'D.H-maker | Multi-Category Marketplace',
   description:
-    'Explore real estate, hospitality, vehicles, garden, heating, and cooling products.',
+    'Discover useful home, hospitality, automotive, garden, heating, cooling, and cleaning equipment and accessories.',
 };
 
 async function AuthenticatedNavbar() {
