@@ -24,7 +24,9 @@ export function CartDrawer() {
         <div className="flex items-center justify-between border-b border-zinc-200 p-4">
           <h2 className="text-lg font-bold text-zinc-900">Your Cart</h2>
           <button
+            type="button"
             onClick={() => toggleCart(false)}
+            aria-label="Close cart"
             className="rounded-lg p-1 text-zinc-500 hover:bg-zinc-100"
           >
             <X className="h-5 w-5" />
@@ -55,6 +57,8 @@ export function CartDrawer() {
                     </span>
                     <div className="mt-2 flex items-center gap-2">
                       <button
+                        type="button"
+                        aria-label={`Decrease quantity of ${product.name}`}
                         onClick={() => updateQuantity(product.id, quantity - 1)}
                         className="h-6 w-6 rounded border border-zinc-300 text-xs"
                       >
@@ -62,12 +66,17 @@ export function CartDrawer() {
                       </button>
                       <span className="text-xs font-medium">{quantity}</span>
                       <button
+                        type="button"
+                        aria-label={`Increase quantity of ${product.name}`}
+                        disabled={quantity >= product.stock_quantity}
                         onClick={() => updateQuantity(product.id, quantity + 1)}
-                        className="h-6 w-6 rounded border border-zinc-300 text-xs"
+                        className="h-6 w-6 rounded border border-zinc-300 text-xs disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         +
                       </button>
                       <button
+                        type="button"
+                        aria-label={`Remove ${product.name} from cart`}
                         onClick={() => removeFromCart(product.id)}
                         className="ml-auto text-red-500 hover:text-red-700"
                       >
