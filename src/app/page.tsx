@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { createClient } from '@/lib/supabase/server';
-import type { Product } from '@/types/database';
+import { PRODUCT_CATEGORIES, type Product } from '@/types/database';
 import { MarketplaceHome } from '@/components/MarketplaceHome';
 
 async function ProductLoader() {
@@ -23,7 +23,13 @@ async function ProductLoader() {
     );
   }
 
-  return <MarketplaceHome products={(products ?? []) as Product[]} />;
+  const accessoryProducts = ((products ?? []) as Product[]).filter((product) => {
+    const isKnownCategory = (PRODUCT_CATEGORIES as readonly string[]).includes(product.category);
+    const realEstateTerms = /\\b(villa|apartment|appartement|house|maison|property|immobilier|rent|rental|location|for sale|à vendre|vente)\\b/i;
+    return isKnownCategory && !realEstateTerms.test(product.name) && !realEstateTerms.test(product.description ?? '');
+  });
+
+  return <MarketplaceHome products={accessoryProducts} />;
 }
 
 export default function HomePage() {
@@ -32,7 +38,7 @@ export default function HomePage() {
       <Suspense
         fallback={
           <div className="mx-auto max-w-7xl px-4 py-16 text-center text-sm text-zinc-500">
-            Loading D.H-maker marketplace...
+            Chargement de la boutique D.H-maker...
           </div>
         }
       >
