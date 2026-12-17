@@ -6,6 +6,7 @@ import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { CATEGORY_TREE, type Product } from '@/types/database';
 import { ProductCard } from '@/components/ProductCard';
+import { SafeImage } from '@/components/SafeImage';
 
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;
@@ -51,7 +52,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
       <div className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 lg:px-12">
         <Link href="/#categories" className="mb-7 inline-flex items-center gap-2 text-sm font-medium text-neutral-500 transition hover:text-neutral-900"><ArrowLeft className="h-4 w-4" /> Toutes les catégories</Link>
         <section className="relative overflow-hidden rounded-[1.75rem] bg-neutral-900 text-white">
-          <img src={category.image || "/category-placeholder.svg"} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/category-placeholder.svg"; }} alt="" className="absolute inset-0 h-full w-full object-cover opacity-35" />
+          <SafeImage src={category.image} fallbackSrc="/category-placeholder.svg" alt="" loading="eager" className="absolute inset-0 h-full w-full object-cover opacity-35" />
           <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/55 to-black/20" />
           <div className="relative max-w-3xl px-7 py-12 sm:px-12 sm:py-16">
             <p className="text-xs font-semibold uppercase tracking-[.2em] text-white/65">Catégorie D.H-maker</p>
