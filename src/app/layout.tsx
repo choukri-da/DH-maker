@@ -18,8 +18,8 @@ async function AuthenticatedNavbar() {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-[#f5f8ff] text-[#10264d] antialiased">
+    <html lang="fr">
+      <body className="min-h-screen bg-[#f7f7f5] text-[#171717] antialiased">
         <Suspense fallback={<Navbar userEmail={null} />}>
           <AuthenticatedNavbar />
         </Suspense>
