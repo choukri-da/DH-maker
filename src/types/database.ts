@@ -1,5 +1,5 @@
 export const PRODUCT_CATEGORIES = [
-  'Villas & Apartments',
+  'Home & Household',
   'Hotels & Restaurants',
   'Motorcycles & Bicycles',
   'Cars & Automotive',
@@ -24,7 +24,7 @@ export interface CategoryMeta {
 
 export const CATEGORY_TREE: CategoryMeta[] = [
   {
-    name: 'Villas & Apartments',
+    name: 'Home & Household',
     image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=600&q=85',
     subcategories: [
       { name: 'Home Organization', image: 'https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=400&q=80' },
