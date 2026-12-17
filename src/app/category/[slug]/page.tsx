@@ -49,13 +49,13 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
       <div className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 lg:px-12">
         <Link href="/#categories" className="mb-7 inline-flex items-center gap-2 text-sm font-medium text-neutral-500 transition hover:text-neutral-900"><ArrowLeft className="h-4 w-4" /> Toutes les catégories</Link>
         <section className="relative overflow-hidden rounded-[1.75rem] bg-neutral-900 text-white">
-          <img src={category.image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-35" />
+          <img src={category.image || "/category-placeholder.svg"} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/category-placeholder.svg"; }} alt="" className="absolute inset-0 h-full w-full object-cover opacity-35" />
           <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/55 to-black/20" />
           <div className="relative max-w-3xl px-7 py-12 sm:px-12 sm:py-16">
             <p className="text-xs font-semibold uppercase tracking-[.2em] text-white/65">Catégorie D.H-maker</p>
             <h1 className="mt-3 text-4xl font-semibold tracking-[-.045em] sm:text-5xl">{category.name}</h1>
             <p className="mt-4 max-w-xl text-sm leading-6 text-white/75 sm:text-base">{category.description}</p>
-            <p className="mt-5 text-xs text-white/65">{allProducts.length} annonce{allProducts.length > 1 ? 's' : ''} dans cette catégorie</p>
+            <p className="mt-5 text-xs text-white/65">{allProducts.length} produit{allProducts.length > 1 ? 's' : ''} dans cette catégorie</p>
           </div>
         </section>
 
@@ -78,7 +78,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
         <section className="pt-10">
           <div className="mb-6 flex items-center justify-between gap-3">
             <div>
-              <h2 className="text-2xl font-semibold tracking-tight">{selectedSubcategory ?? 'Toutes les annonces'}</h2>
+              <h2 className="text-2xl font-semibold tracking-tight">{selectedSubcategory ?? 'Tous les produits'}</h2>
               <p className="mt-1 text-sm text-neutral-500">{products.length} produit{products.length > 1 ? 's' : ''}</p>
             </div>
           </div>
@@ -87,7 +87,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
           ) : (
             <div className="rounded-2xl border border-neutral-200 bg-white px-6 py-16 text-center">
               <h3 className="text-lg font-semibold">Aucun produit dans cette sélection.</h3>
-              <p className="mt-2 text-sm text-neutral-500">Les nouvelles annonces apparaîtront ici dès qu'elles seront publiées.</p>
+              <p className="mt-2 text-sm text-neutral-500">Les nouveaux produits apparaîtront ici dès leur publication.</p>
               {selectedSubcategory && <Link href={`/category/${category.slug}`} className="mt-5 inline-flex items-center gap-2 rounded-full bg-neutral-900 px-5 py-3 text-xs font-semibold text-white">Voir toute la catégorie <ChevronRight className="h-4 w-4" /></Link>}
             </div>
           )}
