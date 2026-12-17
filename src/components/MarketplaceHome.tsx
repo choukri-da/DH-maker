@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronRight, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, ChevronRight, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import { CATEGORY_TREE, type Product, type ProductCategory } from '@/types/database';
 import { useStore } from '@/store/useStore';
 import { ProductCard } from './ProductCard';
