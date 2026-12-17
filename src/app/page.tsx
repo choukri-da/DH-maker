@@ -24,7 +24,7 @@ async function ProductLoader() {
   }
 
   const accessoryProducts = ((products ?? []) as Product[]).filter((product) => {
-    const realEstate = /\\b(villa|apartment|appartement|house|property|immobilier|rent|rental|for sale|à vendre|vente)\\b/i;
+    const realEstate = /\b(villa|apartment|appartement|house|property|immobilier|rent|rental|for sale|à vendre|vente)\b/i;
     const rentalDescription = /(bien immobilier|location immobilière|maison à louer|appartement à louer)/i;
     return !realEstate.test(product.name) &&
       !realEstate.test(product.category) &&
