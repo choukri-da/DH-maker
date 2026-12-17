@@ -25,8 +25,9 @@ async function ProductLoader() {
 
   const accessoryProducts = ((products ?? []) as Product[]).filter((product) => {
     const isKnownCategory = (PRODUCT_CATEGORIES as readonly string[]).includes(product.category);
-    const realEstateTerms = /\\b(villa|apartment|appartement|house|maison|property|immobilier|rent|rental|location|for sale|à vendre|vente)\\b/i;
-    return isKnownCategory && !realEstateTerms.test(product.name) && !realEstateTerms.test(product.description ?? '');
+    const realEstateTitle = /\b(villa|apartment|appartement|house|property|immobilier|rent|rental|for sale|à vendre|vente)\b/i;
+    const realEstateDescription = /(bien immobilier|location immobilière|for sale|à vendre|maison à louer|appartement à louer)/i;
+    return isKnownCategory && !realEstateTitle.test(product.name) && !realEstateDescription.test(product.description ?? '');
   });
 
   return <MarketplaceHome products={accessoryProducts} />;
