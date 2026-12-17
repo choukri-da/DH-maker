@@ -18,16 +18,16 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
   const supabase = await createClient();
   let { data, error } = await supabase
     .from('products')
-    .select('id, name, description, price, image_url, category, subcategory, location, stock_quantity, created_at')
+    .select('id, name, description, price, image_url, category, subcategory, stock_quantity, created_at')
     .eq('category', category.name)
     .order('created_at', { ascending: false });
 
-  // Keep category pages usable on databases where the optional subcategory
-  // migration has not been applied yet.
+  // Keep category pages compatible with databases where the optional
+  // subcategory migration has not yet been applied.
   if (error?.message.toLowerCase().includes('subcategory')) {
     const fallback = await supabase
       .from('products')
-      .select('id, name, description, price, image_url, category, location, stock_quantity, created_at')
+      .select('id, name, description, price, image_url, category, stock_quantity, created_at')
       .eq('category', category.name)
       .order('created_at', { ascending: false });
     data = fallback.data as typeof data;
