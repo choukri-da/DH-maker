@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { createClient } from '@/lib/supabase/server';
-import { PRODUCT_CATEGORIES, type Product } from '@/types/database';
+import type { Product } from '@/types/database';
 import { MarketplaceHome } from '@/components/MarketplaceHome';
 
 async function ProductLoader() {
