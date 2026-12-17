@@ -15,7 +15,7 @@ export function ProductCard({ product, isNew = false, compact = false }: { produ
     return (
       <article className="group overflow-hidden rounded-2xl border border-neutral-200 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-lg">
         <div className="aspect-[1.15/1] overflow-hidden bg-neutral-100">
-          <img src={product.image_url} alt={product.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+          <img src={product.image_url || "/product-placeholder.svg"} alt={product.name} loading="lazy" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/product-placeholder.svg"; }} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
         </div>
         <h3 className="truncate px-4 py-3 text-sm font-semibold text-neutral-900">{product.name}</h3>
       </article>
@@ -25,7 +25,7 @@ export function ProductCard({ product, isNew = false, compact = false }: { produ
   return (
     <article className="group flex min-w-0 flex-col overflow-hidden rounded-[1.5rem] border border-black/[.055] bg-white transition duration-500 hover:-translate-y-1 hover:shadow-[0_24px_60px_rgba(0,0,0,.10)]">
       <div className="relative aspect-square overflow-hidden bg-[#f2f2ef]">
-        <img src={product.image_url} alt={product.name} loading="lazy" className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.045]" />
+        <img src={product.image_url || "/product-placeholder.svg"} alt={product.name} loading="lazy" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/product-placeholder.svg"; }} className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.045]" />
         <div className="absolute left-3.5 top-3.5 flex items-center gap-2">
           {isNew && <span className="rounded-full bg-white/90 px-3 py-1.5 text-[10px] font-semibold tracking-wide text-neutral-800 shadow-sm backdrop-blur">Just added</span>}
           {!inStock && <span className="rounded-full bg-neutral-900/85 px-3 py-1.5 text-[10px] font-semibold text-white backdrop-blur">Unavailable</span>}
