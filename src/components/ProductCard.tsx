@@ -6,7 +6,7 @@ import { useStore } from '@/store/useStore';
 
 const priceFormatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 
-export function ProductCard({ product, isNew = false }: { product: Product; isNew?: boolean }) {
+export function ProductCard({ product, isNew = false, compact = false }: { product: Product; isNew?: boolean; compact?: boolean }) {
   const { addToCart, favorites, toggleFavorite } = useStore();
   const isFavorite = favorites.includes(product.id);
   const inStock = product.stock_quantity > 0;
