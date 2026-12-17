@@ -45,15 +45,15 @@ export function MarketplaceHome({ products }: { products: Product[] }) {
         <section id="new-arrivals" className="scroll-mt-28 rounded-[1.75rem] border border-neutral-200 bg-white px-6 py-9 sm:px-10 sm:py-12">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[.2em] text-neutral-500"><Sparkles className="h-3.5 w-3.5" /> Les dernières annonces</p>
+              <p className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[.2em] text-neutral-500"><Sparkles className="h-3.5 w-3.5" /> Derniers produits ajoutés</p>
               <h1 className="text-balance text-4xl font-semibold tracking-[-.055em] text-[#171717] sm:text-5xl">Les nouveautés.</h1>
-              <p className="mt-3 max-w-xl text-sm leading-6 text-neutral-500 sm:text-base">Découvrez les derniers accessoires, équipements et produits ajoutés par la communauté.</p>
+              <p className="mt-3 max-w-xl text-sm leading-6 text-neutral-500 sm:text-base">Les derniers accessoires et équipements publiés sur D.H-maker.</p>
             </div>
             {products.length > 4 && <button onClick={() => setShowAllNew(!showAllNew)} className="inline-flex items-center gap-2 rounded-full bg-[#171717] px-5 py-3 text-sm font-semibold text-white transition hover:bg-neutral-700">{showAllNew ? 'Voir moins' : 'Voir toutes les annonces'} <ArrowRight className="h-4 w-4" /></button>}
           </div>
           {latestProducts.length ? (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {latestProducts.map((product) => <ProductCard key={product.id} product={product} isNew />)}
+              {latestProducts.map((product) => <ProductCard key={product.id} product={product} compact />)}
             </div>
           ) : (
             <div className="rounded-2xl border border-dashed border-neutral-300 bg-[#fafaf9] px-6 py-14 text-center">
