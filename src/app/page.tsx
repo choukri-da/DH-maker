@@ -6,11 +6,11 @@ import { MarketplaceHome } from '@/components/MarketplaceHome';
 async function ProductLoader() {
   const supabase = await createClient();
 
+  // Keep this query aligned with the columns available in the products table.
+  // Location is optional in the current Supabase schema, so do not select it.
   const { data: products, error } = await supabase
     .from('products')
-    .select(
-      'id, name, description, price, image_url, category, location, stock_quantity, created_at'
-    )
+    .select('id, name, description, price, image_url, category, stock_quantity, created_at')
     .order('created_at', { ascending: false });
 
   if (error) {
