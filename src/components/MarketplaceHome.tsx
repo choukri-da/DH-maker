@@ -25,7 +25,7 @@ export function MarketplaceHome({ products }: { products: Product[] }) {
     () => [...products].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()),
     [products]
   );
-  const latestProducts = showAllNew ? newestFirst : newestFirst.slice(0, 4);
+  const latestProducts = showAllNew ? newestFirst : newestFirst.slice(0, 8);
   const heroProduct = newestFirst[0];
 
   const filteredProducts = useMemo(() => {
@@ -126,7 +126,7 @@ export function MarketplaceHome({ products }: { products: Product[] }) {
               <h2 className="text-3xl font-semibold tracking-[-.055em] sm:text-5xl">Les nouveautés.</h2>
               <p className="mt-3 text-sm text-neutral-500">Les derniers accessoires et équipements arrivés sur la boutique.</p>
             </div>
-            {products.length > 4 && <button onClick={() => setShowAllNew(!showAllNew)} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-neutral-300 bg-white px-5 text-xs font-semibold transition hover:border-neutral-900">{showAllNew ? 'Voir moins' : 'Tout voir'} <ArrowRight className="h-4 w-4" /></button>}
+            {products.length > 8 && <button onClick={() => setShowAllNew(!showAllNew)} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-neutral-300 bg-white px-5 text-xs font-semibold transition hover:border-neutral-900">{showAllNew ? 'Voir moins' : 'Tout voir'} <ArrowRight className="h-4 w-4" /></button>}
           </div>
           {latestProducts.length ? (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
