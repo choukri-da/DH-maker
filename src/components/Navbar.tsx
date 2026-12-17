@@ -17,11 +17,10 @@ export function Navbar({ userEmail }: { userEmail?: string | null }) {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-black/[.06] bg-[#f7f7f5]/85 backdrop-blur-2xl">
+    <header className="sticky top-0 z-40 border-b border-[#dbe7fb] bg-white/90 backdrop-blur-2xl">
       <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
         <Link href="/" onClick={() => { resetFilters(); setShowFavoritesOnly(false); }} className="group flex shrink-0 items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-[#171717] text-[11px] font-bold tracking-[-.04em] text-white transition group-hover:rotate-[-5deg]">DH</span>
-          <span className="text-[17px] font-semibold tracking-[-.055em] text-[#171717]">D.H-maker</span>
+          <img src="/dh-maker-logo.svg" alt="D.H-maker" className="h-10 w-auto max-w-[190px] object-contain transition group-hover:scale-[1.02]" />
         </Link>
 
         <nav className="hidden items-center gap-8 text-[13px] font-medium text-neutral-500 md:flex">
@@ -46,7 +45,7 @@ export function Navbar({ userEmail }: { userEmail?: string | null }) {
             <Heart className={`h-[18px] w-[18px] ${showFavoritesOnly ? 'fill-rose-500' : ''}`} />
             {favorites.length > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white">{favorites.length}</span>}
           </button>
-          <button type="button" onClick={() => toggleCart(true)} aria-label={`Open cart, ${totalItems} items`} className="relative ml-1 flex h-10 items-center gap-2 rounded-full bg-[#171717] px-4 text-[12px] font-semibold text-white transition hover:bg-neutral-700">
+          <button type="button" onClick={() => toggleCart(true)} aria-label={`Open cart, ${totalItems} items`} className="relative ml-1 flex h-10 items-center gap-2 rounded-full bg-[#0B3F9B] px-4 text-[12px] font-semibold text-white transition hover:bg-[#07347f]">
             <ShoppingBag className="h-4 w-4" /><span className="hidden sm:inline">Bag</span>
             {totalItems > 0 && <span className="flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-white px-1 text-[10px] font-bold text-black">{totalItems}</span>}
           </button>
