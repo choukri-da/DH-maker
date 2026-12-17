@@ -6,11 +6,11 @@ import { MarketplaceHome } from '@/components/MarketplaceHome';
 async function ProductLoader() {
   const supabase = await createClient();
 
+  // Keep this query aligned with the columns available in the products table.
+  // Location is optional in the current Supabase schema, so do not select it.
   const { data: products, error } = await supabase
     .from('products')
-    .select(
-      'id, name, description, price, image_url, category, stock_quantity, created_at'
-    )
+    .select('id, name, description, price, image_url, category, stock_quantity, created_at')
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -23,21 +23,24 @@ async function ProductLoader() {
     );
   }
 
-  return <MarketplaceHome products={(products ?? []) as Product[]} />;
+  // Display every product returned by Supabase; do not hide items based on category labels.
+  const visibleProducts = (products ?? []) as Product[];
+
+  return <MarketplaceHome products={visibleProducts} />;
 }
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-zinc-50">
+    <div className="min-h-screen bg-[#f7f7f5]">
       <Suspense
         fallback={
           <div className="mx-auto max-w-7xl px-4 py-16 text-center text-sm text-zinc-500">
-            Loading D.H-maker marketplace...
+            Chargement de la boutique D.H-maker...
           </div>
         }
       >
         <ProductLoader />
       </Suspense>
-    </main>
+    </div>
   );
 }
