@@ -16,11 +16,23 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
   if (!category) notFound();
 
   const supabase = await createClient();
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from('products')
     .select('id, name, description, price, image_url, category, subcategory, location, stock_quantity, created_at')
     .eq('category', category.name)
     .order('created_at', { ascending: false });
+
+  // Keep category pages usable on databases where the optional subcategory
+  // migration has not been applied yet.
+  if (error?.message.toLowerCase().includes('subcategory')) {
+    const fallback = await supabase
+      .from('products')
+      .select('id, name, description, price, image_url, category, location, stock_quantity, created_at')
+      .eq('category', category.name)
+      .order('created_at', { ascending: false });
+    data = fallback.data as typeof data;
+    error = fallback.error;
+  }
 
   if (error) {
     return <main className="mx-auto max-w-7xl px-5 py-16"><p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">Impossible de charger les produits : {error.message}</p></main>;
