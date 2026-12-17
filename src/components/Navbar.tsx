@@ -62,7 +62,7 @@ export function Navbar({ userEmail }: { userEmail?: string | null }) {
           </Link>
 
           <a
-            href="#new-arrivals"
+            href="/favorites"
             aria-label="Favorites"
             className="relative flex h-9 w-9 items-center justify-center rounded-full text-zinc-700 transition hover:bg-zinc-100"
           >
