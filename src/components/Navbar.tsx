@@ -44,12 +44,12 @@ export function Navbar({ userEmail }: { userEmail?: string | null }) {
             <Link href="/" onClick={resetFilters} className="transition hover:text-zinc-900">
               Home
             </Link>
-            <a href="#categories" className="transition hover:text-zinc-900">
+            <Link href="/#categories" className="transition hover:text-zinc-900">
               Categories
-            </a>
-            <a href="#new-arrivals" className="transition hover:text-zinc-900">
+            </Link>
+            <Link href="/#new-arrivals" className="transition hover:text-zinc-900">
               New Arrivals
-            </a>
+            </Link>
           </nav>
 
           <Link
