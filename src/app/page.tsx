@@ -28,7 +28,7 @@ async function ProductLoader() {
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-zinc-50">
+    <div className="min-h-screen bg-[#f7f7f5]">
       <Suspense
         fallback={
           <div className="mx-auto max-w-7xl px-4 py-16 text-center text-sm text-zinc-500">
@@ -38,6 +38,6 @@ export default function HomePage() {
       >
         <ProductLoader />
       </Suspense>
-    </main>
+    </div>
   );
 }
