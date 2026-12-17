@@ -5,11 +5,12 @@ import './globals.css';
 import { createClient } from '@/lib/supabase/server';
 import { Navbar } from '@/components/Navbar';
 import { CartDrawer } from '@/components/CartDrawer';
+import { StoreHydration } from '@/components/StoreHydration';
 
 export const metadata: Metadata = {
   title: 'D.H-maker | Multi-Category Marketplace',
   description:
-    'Explore real estate, hospitality, vehicles, garden, heating, and cooling products.',
+    'Discover useful home, hospitality, automotive, garden, heating, cooling, and cleaning equipment and accessories.',
 };
 
 async function AuthenticatedNavbar() {
@@ -29,6 +30,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="min-h-screen bg-zinc-50 text-zinc-900 antialiased">
+        <StoreHydration />
         <Suspense fallback={<Navbar userEmail={null} />}>
           <AuthenticatedNavbar />
         </Suspense>

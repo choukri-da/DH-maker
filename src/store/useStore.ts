@@ -33,12 +33,17 @@ export const useStore = create<AppState>()(
 
       addToCart: (product) =>
         set((state) => {
+          if (product.stock_quantity <= 0) return state;
+
           const existing = state.cart.find((item) => item.product.id === product.id);
           if (existing) {
             return {
               cart: state.cart.map((item) =>
                 item.product.id === product.id
-                  ? { ...item, quantity: Math.min(item.quantity + 1, Math.max(product.stock_quantity, 1)) }
+                  ? {
+                      product,
+                      quantity: Math.min(item.quantity + 1, product.stock_quantity),
+                    }
                   : item
               ),
             };
@@ -53,14 +58,14 @@ export const useStore = create<AppState>()(
 
       updateQuantity: (productId, quantity) =>
         set((state) => ({
-          cart:
-            quantity <= 0
-              ? state.cart.filter((item) => item.product.id !== productId)
-              : state.cart.map((item) =>
-                  item.product.id === productId
-                    ? { ...item, quantity: Math.min(quantity, Math.max(item.product.stock_quantity, 1)) }
-                    : item
-                ),
+          cart: state.cart.flatMap((item) => {
+            if (item.product.id !== productId) return [item];
+            if (quantity <= 0 || item.product.stock_quantity <= 0) return [];
+            return [{
+              ...item,
+              quantity: Math.min(quantity, item.product.stock_quantity),
+            }];
+          }),
         })),
 
       clearCart: () => set({ cart: [] }),
@@ -83,6 +88,7 @@ export const useStore = create<AppState>()(
     }),
     {
       name: 'dh-maker-storage',
+      skipHydration: true,
       partialize: (state) => ({ cart: state.cart, favorites: state.favorites }),
     }
   )

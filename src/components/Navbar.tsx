@@ -44,12 +44,12 @@ export function Navbar({ userEmail }: { userEmail?: string | null }) {
             <Link href="/" onClick={resetFilters} className="transition hover:text-zinc-900">
               Home
             </Link>
-            <a href="#categories" className="transition hover:text-zinc-900">
+            <Link href="/#categories" className="transition hover:text-zinc-900">
               Categories
-            </a>
-            <a href="#new-arrivals" className="transition hover:text-zinc-900">
+            </Link>
+            <Link href="/#new-arrivals" className="transition hover:text-zinc-900">
               New Arrivals
-            </a>
+            </Link>
           </nav>
 
           <Link
@@ -62,7 +62,7 @@ export function Navbar({ userEmail }: { userEmail?: string | null }) {
           </Link>
 
           <a
-            href="#new-arrivals"
+            href="/favorites"
             aria-label="Favorites"
             className="relative flex h-9 w-9 items-center justify-center rounded-full text-zinc-700 transition hover:bg-zinc-100"
           >
