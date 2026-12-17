@@ -6,8 +6,8 @@ import { Navbar } from '@/components/Navbar';
 import { CartDrawer } from '@/components/CartDrawer';
 
 export const metadata: Metadata = {
-  title: 'D.H-maker — Nouveaux produits et annonces',
-  description: 'Découvrez les nouveaux produits et annonces sur D.H-maker.',
+  title: 'D.H-maker — Accessoires & équipements',
+  description: 'Découvrez des accessoires et équipements pour la maison, la voiture et vos loisirs sur D.H-maker.',
 };
 
 async function AuthenticatedNavbar() {
@@ -19,7 +19,7 @@ async function AuthenticatedNavbar() {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr">
-      <body className="min-h-screen bg-[#f7f7f5] text-[#171717] antialiased">
+      <body suppressHydrationWarning className="min-h-screen bg-[#f7f7f5] text-[#171717] antialiased">
         <Suspense fallback={<Navbar userEmail={null} />}>
           <AuthenticatedNavbar />
         </Suspense>
