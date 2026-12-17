@@ -9,7 +9,7 @@ async function ProductLoader() {
   const { data: products, error } = await supabase
     .from('products')
     .select(
-      'id, name, description, price, image_url, category, subcategory, location, stock_quantity, created_at'
+      'id, name, description, price, image_url, category, location, stock_quantity, created_at'
     )
     .order('created_at', { ascending: false });
 
