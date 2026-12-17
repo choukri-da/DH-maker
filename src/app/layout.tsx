@@ -5,6 +5,7 @@ import './globals.css';
 import { createClient } from '@/lib/supabase/server';
 import { Navbar } from '@/components/Navbar';
 import { CartDrawer } from '@/components/CartDrawer';
+import { StoreHydration } from '@/components/StoreHydration';
 
 export const metadata: Metadata = {
   title: 'D.H-maker | Multi-Category Marketplace',
@@ -29,6 +30,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="min-h-screen bg-zinc-50 text-zinc-900 antialiased">
+        <StoreHydration />
         <Suspense fallback={<Navbar userEmail={null} />}>
           <AuthenticatedNavbar />
         </Suspense>
