@@ -1,7 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, SlidersHorizontal } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight, SlidersHorizontal } from 'lucide-react';
 import {
   CATEGORY_TREE,
   type Product,
@@ -12,6 +13,9 @@ import { ProductCard } from './ProductCard';
 
 type SortOption = 'newest' | 'price-asc' | 'price-desc';
 
+const categorySlug = (name: string) =>
+  name.toLowerCase().replaceAll('&', 'and').replaceAll(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
 const normalizeCategory = (value: string) =>
   value.toLowerCase().replaceAll('&', 'and').trim();
 
@@ -21,21 +25,16 @@ export function MarketplaceHome({ products }: { products: Product[] }) {
     selectedCategory,
     selectedSubcategory,
     setSelectedCategory,
-    setSelectedSubcategory,
     resetFilters,
   } = useStore();
 
   const [showAllNew, setShowAllNew] = useState(false);
   const [sortBy, setSortBy] = useState<SortOption>('newest');
 
-  const activeCategoryMeta = useMemo(
-    () => CATEGORY_TREE.find((c) => c.name === selectedCategory) ?? null,
-    [selectedCategory]
+  const latestProducts = useMemo(
+    () => (showAllNew ? products : products.slice(0, 3)),
+    [products, showAllNew]
   );
-
-  const latestProducts = useMemo(() => {
-    return showAllNew ? products : products.slice(0, 6);
-  }, [products, showAllNew]);
 
   const filteredProducts = useMemo(() => {
     let list = [...products];
@@ -82,199 +81,139 @@ export function MarketplaceHome({ products }: { products: Product[] }) {
 
   return (
     <div className="mx-auto max-w-7xl space-y-14 px-4 py-8 sm:px-6 lg:px-8">
-      {/* 1. Recently Added / New Arrivals */}
       <section id="new-arrivals" className="scroll-mt-24 space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-widest text-emerald-600">
-              Just Landed
-            </span>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl">
-              Recently Added
+            <p className="text-sm font-medium text-amber-600">Fresh additions</p>
+            <h1 className="mt-1 text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl">
+              New arrivals
             </h1>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-zinc-500">
+              A first look at the latest products across the D.H-maker marketplace.
+            </p>
           </div>
-
-          {products.length > 6 && (
+          {products.length > 3 && (
             <button
               type="button"
               onClick={() => setShowAllNew((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-900 transition hover:text-zinc-600"
+              className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-4 py-2 text-sm font-semibold text-zinc-800 transition hover:border-zinc-400 hover:bg-zinc-50"
             >
-              {showAllNew ? 'Show Less' : 'View All'}
+              {showAllNew ? 'Show less' : 'View all products'}
               <ArrowRight className="h-4 w-4" />
             </button>
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {latestProducts.map((product) => (
-            <ProductCard key={product.id} product={product} isNew />
-          ))}
-        </div>
+        {latestProducts.length ? (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {latestProducts.map((product) => (
+              <ProductCard key={product.id} product={product} isNew />
+            ))}
+          </div>
+        ) : (
+          <p className="rounded-2xl border border-dashed border-zinc-300 bg-white p-10 text-center text-sm text-zinc-500">
+            New products will appear here as soon as they are added.
+          </p>
+        )}
       </section>
 
-      {/* 2. Main Categories (Circular) */}
       <section id="categories" className="scroll-mt-24 space-y-6">
-        <div className="flex items-end justify-between">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-widest text-amber-600">
-              Explore
-            </span>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight text-zinc-900">
-              Main Categories
+            <p className="text-sm font-medium text-amber-600">Find what you need</p>
+            <h2 className="mt-1 text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
+              Explore categories
             </h2>
+            <p className="mt-2 text-sm text-zinc-500">
+              Browse practical equipment and accessories for every space.
+            </p>
           </div>
-
           {selectedCategory && (
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100"
+              className="text-sm font-semibold text-zinc-600 underline underline-offset-4 hover:text-zinc-950"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              All Categories
+              Clear filters
             </button>
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {CATEGORY_TREE.map((cat) => {
             const isActive = selectedCategory === cat.name;
             return (
-              <button
+              <Link
                 key={cat.name}
-                type="button"
+                href={`/categories/${categorySlug(cat.name)}`}
                 onClick={() => setSelectedCategory(cat.name as ProductCategory)}
-                className="group flex flex-col items-center text-center focus:outline-none"
+                className={`group overflow-hidden rounded-2xl border bg-white text-left transition duration-200 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 ${
+                  isActive ? 'border-zinc-900 ring-1 ring-zinc-900' : 'border-zinc-200 hover:border-zinc-300'
+                }`}
               >
-                <div
-                  className={`relative h-28 w-28 overflow-hidden rounded-full border-2 p-1 transition-all duration-300 sm:h-32 sm:w-32 ${
-                    isActive
-                      ? 'border-zinc-900 shadow-md ring-4 ring-zinc-900/10'
-                      : 'border-zinc-200 group-hover:border-zinc-400 group-hover:shadow-md'
-                  }`}
-                >
+                <div className="aspect-[16/10] overflow-hidden bg-zinc-100">
                   <img
                     src={cat.image}
-                    alt={cat.name}
-                    className="h-full w-full rounded-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    alt=""
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                   />
                 </div>
-                <span
-                  className={`mt-3 text-xs font-semibold leading-snug sm:text-sm ${
-                    isActive ? 'text-zinc-900' : 'text-zinc-700 group-hover:text-zinc-900'
-                  }`}
-                >
-                  {cat.name}
-                </span>
-              </button>
+                <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+                  <span className="text-sm font-semibold leading-snug text-zinc-900">
+                    {cat.name}
+                  </span>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-zinc-400 transition group-hover:translate-x-1 group-hover:text-zinc-900" />
+                </div>
+              </Link>
             );
           })}
         </div>
-
-        {/* 3. Subcategories Navigation (shown when a main category is clicked) */}
-        {activeCategoryMeta && (
-          <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p className="text-xs font-medium text-zinc-500">
-                  Subcategories in
-                </p>
-                <h3 className="text-lg font-bold text-zinc-900">
-                  {activeCategoryMeta.name}
-                </h3>
-              </div>
-
-              {selectedSubcategory && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedSubcategory(null)}
-                  className="text-xs font-semibold text-zinc-600 hover:text-zinc-900 hover:underline"
-                >
-                  Clear subcategory filter
-                </button>
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
-              {activeCategoryMeta.subcategories.map((sub) => {
-                const isSubActive = selectedSubcategory === sub.name;
-                return (
-                  <button
-                    key={sub.name}
-                    type="button"
-                    onClick={() => setSelectedSubcategory(sub.name)}
-                    className={`group flex items-center gap-3 rounded-xl border p-2.5 text-left transition ${
-                      isSubActive
-                        ? 'border-zinc-900 bg-zinc-900 text-white shadow-sm'
-                        : 'border-zinc-200 bg-zinc-50/70 text-zinc-800 hover:border-zinc-300 hover:bg-white'
-                    }`}
-                  >
-                    <img
-                      src={sub.image}
-                      alt={sub.name}
-                      className="h-12 w-12 shrink-0 rounded-lg object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                    <span className="text-xs font-semibold leading-tight sm:text-sm">
-                      {sub.name}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </section>
 
-      {/* 4. Browse / Filtered Catalog */}
-      <section className="space-y-6">
+      <section className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 pb-4">
           <div>
-            <h2 className="text-xl font-bold text-zinc-900">
+            <h2 className="text-xl font-bold text-zinc-950">
               {selectedSubcategory
                 ? selectedSubcategory
                 : selectedCategory
                 ? selectedCategory
                 : searchQuery
                 ? `Results for "${searchQuery}"`
-                : 'Explore All Listings'}
+                : 'Explore all products'}
             </h2>
-            <p className="text-xs text-zinc-500">
-              {filteredProducts.length}{' '}
-              {filteredProducts.length === 1 ? 'listing' : 'listings'} found
+            <p className="mt-1 text-xs text-zinc-500">
+              {filteredProducts.length} {filteredProducts.length === 1 ? 'product' : 'products'} found
             </p>
           </div>
-
           <div className="flex items-center gap-2">
             <SlidersHorizontal className="h-4 w-4 text-zinc-400" />
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
               aria-label="Sort products"
-              className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm font-medium text-zinc-700 focus:border-zinc-400 focus:outline-none"
+              className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-700 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-900/10"
             >
-              <option value="newest">Sort: Newest</option>
-              <option value="price-asc">Price: Low to High</option>
-              <option value="price-desc">Price: High to Low</option>
+              <option value="newest">Newest</option>
+              <option value="price-asc">Price: low to high</option>
+              <option value="price-desc">Price: high to low</option>
             </select>
           </div>
         </div>
 
         {filteredProducts.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-12 text-center">
-            <p className="text-sm font-medium text-zinc-700">
-              No products match your current filter.
-            </p>
+            <p className="text-sm font-medium text-zinc-700">No products match your current search.</p>
             <button
               type="button"
               onClick={resetFilters}
-              className="mt-4 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800"
+              className="mt-4 rounded-full bg-zinc-900 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-zinc-700"
             >
-              Reset Filters
+              Reset filters
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filteredProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
