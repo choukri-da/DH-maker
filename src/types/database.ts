@@ -1,10 +1,10 @@
 export const PRODUCT_CATEGORIES = [
-  'Villas & Apartments',
-  'Hotels & Restaurants',
-  'Motorcycles & Bicycles',
-  'Garden & Decoration',
-  'Heating & Plumbing',
-  'Refrigeration & Air Conditioning',
+  'Home Accessories',
+  'Car Accessories',
+  'Cleaning & Laundry',
+  'Kitchen Accessories',
+  'Garden & Outdoor',
+  'Tools & DIY',
 ] as const;
 
 export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
@@ -16,73 +16,86 @@ export interface SubcategoryMeta {
 
 export interface CategoryMeta {
   name: ProductCategory;
+  slug: string;
   image: string;
+  description: string;
   subcategories: SubcategoryMeta[];
 }
 
 export const CATEGORY_TREE: CategoryMeta[] = [
   {
-    name: 'Villas & Apartments',
-    image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=400&q=80',
+    name: 'Home Accessories',
+    slug: 'home-accessories',
+    description: 'Organisation, rangement et petits accessoires pratiques pour la maison.',
+    image: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=600&q=85',
     subcategories: [
-      { name: 'Villas for Sale', image: 'https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=300&q=80' },
-      { name: 'Villas for Rent', image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=300&q=80' },
-      { name: 'Apartments for Sale', image: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=300&q=80' },
-      { name: 'Apartments for Rent', image: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=300&q=80' },
-      { name: 'Furnished Apartments', image: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=300&q=80' },
-      { name: 'Unfurnished Apartments', image: 'https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=300&q=80' },
-      { name: 'Studios', image: 'https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=300&q=80' },
-      { name: 'Land and Properties', image: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=300&q=80' },
+      { name: 'Clothes Hangers', image: 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Storage & Organisers', image: 'https://images.unsplash.com/photo-1558997519-83ea9252edf8?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Cleaning Accessories', image: 'https://images.unsplash.com/photo-1585421514738-01798e348b17?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Home Decoration', image: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Lighting', image: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=400&q=80' },
     ],
   },
   {
-    name: 'Hotels & Restaurants',
-    image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=400&q=80',
+    name: 'Car Accessories',
+    slug: 'car-accessories',
+    description: 'Équipez, protégez et entretenez votre voiture avec les bons accessoires.',
+    image: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=600&q=85',
     subcategories: [
-      { name: 'Hotel Equipment', image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=300&q=80' },
-      { name: 'Restaurant Furniture', image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=300&q=80' },
-      { name: 'Coffee & Espresso Machines', image: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=300&q=80' },
-      { name: 'Commercial Kitchens', image: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=300&q=80' },
+      { name: 'Car Mats & Covers', image: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Phone Holders & Chargers', image: 'https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Car Cleaning Products', image: 'https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Interior Accessories', image: 'https://images.unsplash.com/photo-1507136566006-cfc505b114fc?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Exterior Accessories', image: 'https://images.unsplash.com/photo-1489824904134-891ab64532f1?auto=format&fit=crop&w=400&q=80' },
     ],
   },
   {
-    name: 'Motorcycles & Bicycles',
-    image: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=400&q=80',
+    name: 'Cleaning & Laundry',
+    slug: 'cleaning-laundry',
+    description: 'Machines et équipements pour le lavage et le nettoyage.',
+    image: 'https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?auto=format&fit=crop&w=600&q=85',
     subcategories: [
-      { name: 'Cruiser Motorcycles', image: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=300&q=80' },
-      { name: 'Scooters', image: 'https://images.unsplash.com/photo-1591637333184-19aa84b3e01f?auto=format&fit=crop&w=300&q=80' },
-      { name: 'Electric Bicycles', image: 'https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?auto=format&fit=crop&w=300&q=80' },
-      { name: 'Mountain Bikes', image: 'https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=300&q=80' },
+      { name: 'Washing Machines', image: 'https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Pressure Washers', image: 'https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Vacuum Cleaners', image: 'https://images.unsplash.com/photo-1558317374-067fb5f30001?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Steam Cleaners', image: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Dryers & Irons', image: 'https://images.unsplash.com/photo-1517677208171-0bc6725a3e60?auto=format&fit=crop&w=400&q=80' },
     ],
   },
   {
-    name: 'Garden & Decoration',
-    image: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=400&q=80',
+    name: 'Kitchen Accessories',
+    slug: 'kitchen-accessories',
+    description: 'Ustensiles, rangement et petits appareils pour la cuisine.',
+    image: 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=600&q=85',
     subcategories: [
-      { name: 'Outdoor Furniture', image: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=300&q=80' },
-      { name: 'Planters & Pots', image: 'https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=300&q=80' },
-      { name: 'Garden Lighting', image: 'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=300&q=80' },
-      { name: 'Interior Decor', image: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=300&q=80' },
+      { name: 'Kitchen Utensils', image: 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Small Appliances', image: 'https://images.unsplash.com/photo-1556911261-6bd341186b2f?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Food Storage', image: 'https://images.unsplash.com/photo-1606787366850-de6330128bfc?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Coffee & Tea', image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=400&q=80' },
     ],
   },
   {
-    name: 'Heating & Plumbing',
-    image: 'https://images.unsplash.com/photo-1585704032915-c3400ca199e7?auto=format&fit=crop&w=400&q=80',
+    name: 'Garden & Outdoor',
+    slug: 'garden-outdoor',
+    description: 'Accessoires, outils et équipements pour vos espaces extérieurs.',
+    image: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=600&q=85',
     subcategories: [
-      { name: 'Boilers & Water Heaters', image: 'https://images.unsplash.com/photo-1585704032915-c3400ca199e7?auto=format&fit=crop&w=300&q=80' },
-      { name: 'Showers & Faucets', image: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=300&q=80' },
-      { name: 'Pipes & Fittings', image: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=300&q=80' },
-      { name: 'Radiators', image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=300&q=80' },
+      { name: 'Garden Tools', image: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Outdoor Furniture', image: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Watering Equipment', image: 'https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Outdoor Lighting', image: 'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=400&q=80' },
     ],
   },
   {
-    name: 'Refrigeration & Air Conditioning',
-    image: 'https://images.unsplash.com/photo-1631545806609-c2f4b8c3b3d6?auto=format&fit=crop&w=400&q=80',
+    name: 'Tools & DIY',
+    slug: 'tools-diy',
+    description: 'Outils et matériel pour réparer, installer et bricoler.',
+    image: 'https://images.unsplash.com/photo-1581147036324-c1c89c2c8b5c?auto=format&fit=crop&w=600&q=85',
     subcategories: [
-      { name: 'Split AC Units', image: 'https://images.unsplash.com/photo-1631545806609-c2f4b8c3b3d6?auto=format&fit=crop&w=300&q=80' },
-      { name: 'Commercial Fridges', image: 'https://images.unsplash.com/photo-1584568694244-14fbdf83bd30?auto=format&fit=crop&w=300&q=80' },
-      { name: 'Cold Rooms', image: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=300&q=80' },
-      { name: 'Ventilation Systems', image: 'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=300&q=80' },
+      { name: 'Power Tools', image: 'https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Hand Tools', image: 'https://images.unsplash.com/photo-1581147036324-c1c89c2c8b5c?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Workshop Equipment', image: 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=400&q=80' },
+      { name: 'Electrical Supplies', image: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=400&q=80' },
     ],
   },
 ];
