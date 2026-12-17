@@ -11,6 +11,17 @@ export function ProductCard({ product, isNew = false, compact = false }: { produ
   const isFavorite = favorites.includes(product.id);
   const inStock = product.stock_quantity > 0;
 
+  if (compact) {
+    return (
+      <article className="group overflow-hidden rounded-2xl border border-neutral-200 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+        <div className="aspect-[1.15/1] overflow-hidden bg-neutral-100">
+          <img src={product.image_url} alt={product.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+        </div>
+        <h3 className="truncate px-4 py-3 text-sm font-semibold text-neutral-900">{product.name}</h3>
+      </article>
+    );
+  }
+
   return (
     <article className="group flex min-w-0 flex-col overflow-hidden rounded-[1.35rem] border border-black/[.055] bg-white transition duration-500 hover:-translate-y-1 hover:shadow-[0_22px_55px_rgba(0,0,0,.09)]">
       <div className="relative aspect-[1.18/1] overflow-hidden bg-neutral-100">
