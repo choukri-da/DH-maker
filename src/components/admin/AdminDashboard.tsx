@@ -231,6 +231,14 @@ export function AdminDashboard({ email }: { email: string }) {
       if (!bannerForm.title.trim() || !image_url) throw new Error('Le titre et l’image de la bannière sont obligatoires.');
       if ((bannerForm.target_type === 'category' || bannerForm.target_type === 'product') && !bannerForm.target_id) throw new Error('Choisissez la catégorie ou le produit à mettre en avant.');
       if (bannerForm.target_type === 'url' && !bannerForm.target_url) throw new Error('Ajoutez le lien de destination.');
+      const overlaps = banners.some(existing => {
+        if (existing.id === editingBanner || !existing.active) return false;
+        const ex = existing.layout_x ?? 1, ey = existing.layout_y ?? 1;
+        const ew = existing.layout_w ?? 6, eh = existing.layout_h ?? 3;
+        return bannerForm.layout_x < ex + ew && bannerForm.layout_x + bannerForm.layout_w > ex &&
+          bannerForm.layout_y < ey + eh && bannerForm.layout_y + bannerForm.layout_h > ey;
+      });
+      if (overlaps) throw new Error('Cet emplacement chevauche une autre bannière active. Choisissez une autre zone dans la grille 6 × 6.');
       const payload = {
         ...bannerForm, title: bannerForm.title.trim(), description: bannerForm.description.trim(),
         image_url, target_id: bannerForm.target_id || null, target_url: bannerForm.target_url || null,
