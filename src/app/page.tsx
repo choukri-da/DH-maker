@@ -10,13 +10,13 @@ async function ProductLoader() {
 
   let { data: products, error } = await supabase
     .from('products')
-    .select('id, name, description, price, image_url, category, subcategory, stock_quantity, created_at, location')
+    .select('id, name, description, price, image_url, category, subcategory, stock_quantity, created_at')
     .order('created_at', { ascending: false });
 
   if (error?.message.includes('subcategory')) {
     const fallback = await supabase
       .from('products')
-      .select('id, name, description, price, image_url, category, stock_quantity, created_at, location')
+      .select('id, name, description, price, image_url, category, stock_quantity, created_at')
       .order('created_at', { ascending: false });
     products = fallback.data;
     error = fallback.error;
