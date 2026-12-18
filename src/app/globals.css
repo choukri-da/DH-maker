@@ -64,7 +64,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   isolation: isolate;
   overflow: hidden;
   border-radius: 25px;
-  background: linear-gradient(135deg, rgba(255,255,255,.29), rgba(255,255,255,.09) 55%, rgba(255,255,255,.16));
+  background: linear-gradient(135deg, rgba(255,255,255,.24), rgba(255,255,255,.07) 55%, rgba(255,255,255,.13));
   -webkit-backdrop-filter: blur(16px) saturate(1.8) brightness(1.06);
   backdrop-filter: blur(16px) saturate(1.8) brightness(1.06);
   box-shadow:
