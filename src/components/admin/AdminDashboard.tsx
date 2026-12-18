@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { ArrowUpRight, Boxes, ImagePlus, LayoutDashboard, LogOut, Package, Shapes, Trash2, X } from 'lucide-react';
@@ -45,14 +46,16 @@ export function AdminDashboard({ email }: { email: string }) {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
-  async function loadData() {
-    setLoading(true);
-    const [p, c, s, b] = await Promise.all([
+  function fetchAll() {
+    return Promise.all([
       supabase.from('products').select('*').order('created_at', { ascending: false }),
       supabase.from('store_categories').select('*').order('sort_order'),
       supabase.from('store_subcategories').select('*').order('sort_order'),
       supabase.from('store_banners').select('*').order('sort_order'),
     ]);
+  }
+
+  function applyData([p, c, s, b]: Awaited<ReturnType<typeof fetchAll>>) {
     const firstError = p.error || c.error || s.error || b.error;
     if (firstError) setError(firstError.message);
     else {
@@ -65,7 +68,22 @@ export function AdminDashboard({ email }: { email: string }) {
     setLoading(false);
   }
 
-  useEffect(() => { void loadData(); }, []);
+  async function loadData() {
+    applyData(await fetchAll());
+  }
+
+  function refreshData() {
+    setLoading(true);
+    return loadData();
+  }
+
+  // `loading` starts true, so the first load needs no synchronous setState.
+  useEffect(() => {
+    let active = true;
+    void fetchAll().then(result => { if (active) applyData(result); });
+    return () => { active = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function uploadImage(file: File | null, folder: string, currentUrl: string) {
     if (!file) return currentUrl;
@@ -308,7 +326,7 @@ export function AdminDashboard({ email }: { email: string }) {
             })}
           </nav>
           <div className="mt-3 border-t border-zinc-100 pt-3">
-            <a href="/" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-zinc-600 hover:bg-zinc-100"><ArrowUpRight className="h-4 w-4" /> Voir la boutique</a>
+            <Link href="/" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-zinc-600 hover:bg-zinc-100"><ArrowUpRight className="h-4 w-4" /> Voir la boutique</Link>
             <button onClick={logout} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-zinc-600 hover:bg-zinc-100"><LogOut className="h-4 w-4" /> Déconnexion</button>
           </div>
         </aside>
@@ -316,7 +334,7 @@ export function AdminDashboard({ email }: { email: string }) {
         <section className="min-w-0 space-y-5">
           <header className="flex flex-wrap items-end justify-between gap-3">
             <div><h1 className="text-2xl font-semibold tracking-tight text-zinc-900">{nav.find(item => item.id === tab)?.label}</h1><p className="mt-1 text-sm text-zinc-500">Gérez le contenu de votre boutique.</p></div>
-            <button onClick={() => void loadData()} className="rounded-full border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50">Actualiser</button>
+            <button onClick={() => void refreshData()} className="rounded-full border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50">Actualiser</button>
           </header>
 
           {message && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{message}</p>}

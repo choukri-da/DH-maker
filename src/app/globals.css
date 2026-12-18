@@ -57,3 +57,61 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     grid-row: span var(--banner-h);
   }
 }
+
+/* Liquid glass: blurred + saturated backdrop, rim light, specular highlight. */
+.liquid-glass {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 25px;
+  background: linear-gradient(135deg, rgba(255,255,255,.34), rgba(255,255,255,.12) 55%, rgba(255,255,255,.2));
+  -webkit-backdrop-filter: blur(16px) saturate(1.8) brightness(1.06);
+  backdrop-filter: blur(16px) saturate(1.8) brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.9),
+    inset 0 -1px 0 rgba(255,255,255,.28),
+    inset 1px 0 0 rgba(255,255,255,.35),
+    inset -1px 0 0 rgba(255,255,255,.2),
+    inset 0 0 24px 2px rgba(255,255,255,.26),
+    0 18px 44px rgba(15,23,42,.22),
+    0 2px 6px rgba(15,23,42,.1);
+}
+.liquid-glass[data-refract] {
+  backdrop-filter: blur(5px) url(#dh-liquid-glass) saturate(1.7) brightness(1.06);
+}
+.liquid-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(145deg, rgba(255,255,255,.95), rgba(255,255,255,.08) 38%, rgba(255,255,255,.05) 62%, rgba(255,255,255,.75));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.liquid-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse at 14% 0%, rgba(255,255,255,.6), transparent 46%),
+    radial-gradient(ellipse at 100% 100%, rgba(190,220,255,.22), transparent 52%);
+  opacity: .85;
+  transition: opacity .4s ease;
+  pointer-events: none;
+}
+.group:hover .liquid-glass::after { opacity: 1; }
+.liquid-glass-pill { border-radius: 999px; box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.3), 0 4px 14px rgba(15,23,42,.14); }
+.liquid-glass-text {
+  color: #0b1220;
+  text-shadow: 0 1px 0 rgba(255,255,255,.55), 0 0 18px rgba(255,255,255,.4);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .liquid-glass { background: rgba(255,255,255,.88); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .liquid-glass[data-refract] { backdrop-filter: none; }
+}
