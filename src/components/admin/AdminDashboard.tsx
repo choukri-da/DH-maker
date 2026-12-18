@@ -10,12 +10,12 @@ import type { StoreBanner } from '@/components/BannerCarousel';
 
 type Category = { id: string; name: string; slug: string; image_url: string | null; active: boolean; sort_order: number };
 type Subcategory = { id: string; category_id: string; name: string; image_url: string | null; sort_order: number };
-type Banner = StoreBanner & { active: boolean; sort_order: number };
+type Banner = StoreBanner & { active: boolean; sort_order: number; layout_x: number; layout_y: number; layout_w: number; layout_h: number };
 type Tab = 'overview' | 'products' | 'categories' | 'banners';
 
 const blankProduct = { name: '', description: '', price: '', image_url: '', category: '', subcategory: '', stock_quantity: '1' };
 const blankCategory = { name: '', image_url: '' };
-const blankBanner = { title: '', description: '', image_url: '', button_label: 'Découvrir', target_type: 'catalogue' as Banner['target_type'], target_id: '', target_url: '' };
+const blankBanner = { title: '', description: '', image_url: '', button_label: 'Découvrir', target_type: 'catalogue' as Banner['target_type'], target_id: '', target_url: '', layout_x: 1, layout_y: 1, layout_w: 6, layout_h: 3 };
 
 const slugify = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replaceAll('&', 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -236,6 +236,7 @@ export function AdminDashboard({ email }: { email: string }) {
         image_url, target_id: bannerForm.target_id || null, target_url: bannerForm.target_url || null,
         active: editingBanner ? banners.find(b => b.id === editingBanner)?.active ?? true : true,
         sort_order: editingBanner ? banners.find(b => b.id === editingBanner)?.sort_order ?? 0 : banners.length,
+        layout_x: bannerForm.layout_x, layout_y: bannerForm.layout_y, layout_w: bannerForm.layout_w, layout_h: bannerForm.layout_h,
       };
       const result = editingBanner
         ? await supabase.from('store_banners').update(payload).eq('id', editingBanner)
@@ -254,6 +255,7 @@ export function AdminDashboard({ email }: { email: string }) {
       title: banner.title, description: banner.description ?? '', image_url: banner.image_url,
       button_label: banner.button_label, target_type: banner.target_type, target_id: banner.target_id ?? '',
       target_url: banner.target_url ?? '',
+      layout_x: banner.layout_x ?? 1, layout_y: banner.layout_y ?? 1, layout_w: banner.layout_w ?? 6, layout_h: banner.layout_h ?? 3,
     });
     setBannerFile(null); setTab('banners');
   }
@@ -359,6 +361,19 @@ export function AdminDashboard({ email }: { email: string }) {
                 <textarea rows={3} placeholder="Description" value={bannerForm.description} onChange={e => setBannerForm({...bannerForm,description:e.target.value})} className="admin-field" />
                 <input type="url" placeholder="URL de l’image" value={bannerForm.image_url} onChange={e => setBannerForm({...bannerForm,image_url:e.target.value})} className="admin-field" />
                 <input type="file" accept="image/*" onChange={e => setBannerFile(e.target.files?.[0] ?? null)} className="admin-field" />
+                <div className="space-y-3 rounded-2xl border border-zinc-200 bg-zinc-50 p-4">
+                  <div><p className="text-sm font-semibold text-zinc-900">Disposition sur la page d’accueil</p><p className="mt-1 text-xs leading-5 text-zinc-500">Grille de 6 colonnes × 6 rangées. Définis l’emplacement et les dimensions.</p></div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="text-xs font-medium text-zinc-600">Colonne (X)<input type="number" min="1" max={7-bannerForm.layout_w} value={bannerForm.layout_x} onChange={e => setBannerForm({...bannerForm,layout_x:Math.min(7-bannerForm.layout_w,Math.max(1,Number(e.target.value)))})} className="admin-field mt-1" /></label>
+                    <label className="text-xs font-medium text-zinc-600">Rangée (Y)<input type="number" min="1" max={7-bannerForm.layout_h} value={bannerForm.layout_y} onChange={e => setBannerForm({...bannerForm,layout_y:Math.min(7-bannerForm.layout_h,Math.max(1,Number(e.target.value)))})} className="admin-field mt-1" /></label>
+                    <label className="text-xs font-medium text-zinc-600">Largeur<input type="number" min="1" max="6" value={bannerForm.layout_w} onChange={e => {const v=Math.min(6,Math.max(1,Number(e.target.value)));setBannerForm({...bannerForm,layout_w:v,layout_x:Math.min(7-v,bannerForm.layout_x)})}} className="admin-field mt-1" /></label>
+                    <label className="text-xs font-medium text-zinc-600">Hauteur<input type="number" min="1" max="6" value={bannerForm.layout_h} onChange={e => {const v=Math.min(6,Math.max(1,Number(e.target.value)));setBannerForm({...bannerForm,layout_h:v,layout_y:Math.min(7-v,bannerForm.layout_y)})}} className="admin-field mt-1" /></label>
+                  </div>
+                  <div className="grid aspect-square grid-cols-6 grid-rows-6 gap-1 rounded-xl bg-white p-2 ring-1 ring-zinc-200" aria-label="Aperçu de la grille 6 par 6">
+                    {Array.from({length:36},(_,i) => {const col=i%6+1;const row=Math.floor(i/6)+1;const selected=col>=bannerForm.layout_x&&col<bannerForm.layout_x+bannerForm.layout_w&&row>=bannerForm.layout_y&&row<bannerForm.layout_y+bannerForm.layout_h;return <div key={i} className={`rounded-[4px] ${selected ? "bg-zinc-900" : "bg-zinc-100"}`} />})}
+                  </div>
+                  <p className="text-center text-[11px] text-zinc-500">Zone sélectionnée : {bannerForm.layout_w} × {bannerForm.layout_h}</p>
+                </div>
                 <input placeholder="Texte du bouton" value={bannerForm.button_label} onChange={e => setBannerForm({...bannerForm,button_label:e.target.value})} className="admin-field" />
                 <select value={bannerForm.target_type} onChange={e => setBannerForm({...bannerForm,target_type:e.target.value as Banner['target_type'],target_id:'',target_url:''})} className="admin-field"><option value="catalogue">Tout le catalogue</option><option value="category">Une catégorie</option><option value="product">Un produit</option><option value="url">Lien personnalisé</option></select>
                 {bannerForm.target_type === 'category' && <select value={bannerForm.target_id} onChange={e => setBannerForm({...bannerForm,target_id:e.target.value})} className="admin-field"><option value="">Choisir une catégorie</option>{categories.map(c => <option key={c.id} value={c.slug}>{c.name}</option>)}</select>}
