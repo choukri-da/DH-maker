@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { ArrowUpRight, Boxes, ImagePlus, LayoutDashboard, LogOut, Package, Plus, Shapes, Trash2, X } from 'lucide-react';
+import { ArrowUpRight, Boxes, ImagePlus, LayoutDashboard, LogOut, Package, Shapes, Trash2, X } from 'lucide-react';
 import type { Product } from '@/types/database';
 import type { StoreBanner } from '@/components/BannerCarousel';
 
@@ -35,7 +35,9 @@ export function AdminDashboard({ email }: { email: string }) {
   const [editingCategory, setEditingCategory] = useState<string | null>(null);
   const [editingBanner, setEditingBanner] = useState<string | null>(null);
   const [productFile, setProductFile] = useState<File | null>(null);
+  const [featureInBanner, setFeatureInBanner] = useState(false);
   const [categoryFile, setCategoryFile] = useState<File | null>(null);
+  const [categoryInBanner, setCategoryInBanner] = useState(false);
   const [bannerFile, setBannerFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -94,11 +96,24 @@ export function AdminDashboard({ email }: { email: string }) {
         location: productForm.location.trim() || 'Algérie',
       };
       if (!payload.name || !payload.category || !image_url || !Number.isFinite(payload.price) || payload.price < 0 || !Number.isInteger(payload.stock_quantity) || payload.stock_quantity < 0) throw new Error('Vérifiez le nom, la catégorie, l’image, le prix et le stock.');
-      const result = editingProduct
-        ? await supabase.from('products').update(payload).eq('id', editingProduct)
-        : await supabase.from('products').insert(payload);
-      if (result.error) throw result.error;
-      setProductForm(blankProduct); setProductFile(null); setEditingProduct(null);
+      let productId = editingProduct;
+      if (editingProduct) {
+        const result = await supabase.from('products').update(payload).eq('id', editingProduct);
+        if (result.error) throw result.error;
+      } else {
+        const result = await supabase.from('products').insert(payload).select('id').single();
+        if (result.error) throw result.error;
+        productId = result.data.id;
+      }
+      if (featureInBanner && productId) {
+        const { data: existingBanner } = await supabase.from('store_banners').select('id').eq('target_type', 'product').eq('target_id', productId).maybeSingle();
+        const bannerPayload = { title: payload.name, description: payload.description, image_url, button_label: 'Découvrir le produit', target_type: 'product' as const, target_id: productId, active: true };
+        const bannerResult = existingBanner
+          ? await supabase.from('store_banners').update(bannerPayload).eq('id', existingBanner.id)
+          : await supabase.from('store_banners').insert(bannerPayload);
+        if (bannerResult.error) throw bannerResult.error;
+      }
+      setProductForm(blankProduct); setProductFile(null); setEditingProduct(null); setFeatureInBanner(false);
       setMessage(editingProduct ? 'Produit modifié.' : 'Produit ajouté.');
       await loadData();
     } catch (problem) { notify(problem); }
@@ -112,7 +127,7 @@ export function AdminDashboard({ email }: { email: string }) {
       image_url: product.image_url ?? '', category: product.category, subcategory: product.subcategory ?? '',
       stock_quantity: String(product.stock_quantity), location: product.location ?? 'Algérie',
     });
-    setProductFile(null); setTab('products');
+    setProductFile(null); setFeatureInBanner(banners.some(b => b.target_type === 'product' && b.target_id === product.id)); setTab('products');
   }
 
   async function deleteProduct(product: Product) {
@@ -128,11 +143,28 @@ export function AdminDashboard({ email }: { email: string }) {
       const name = categoryForm.name.trim();
       if (!name) throw new Error('Le nom de la catégorie est obligatoire.');
       const payload = { name, slug: slugify(name), image_url, active: true };
+      const previousCategory = editingCategory ? categories.find(item => item.id === editingCategory) : null;
       const result = editingCategory
         ? await supabase.from('store_categories').update(payload).eq('id', editingCategory)
         : await supabase.from('store_categories').insert(payload);
       if (result.error) throw result.error;
-      setCategoryForm(blankCategory); setCategoryFile(null); setEditingCategory(null);
+      if (previousCategory && previousCategory.name !== name) {
+        const productsUpdate = await supabase.from('products').update({ category: name }).eq('category', previousCategory.name);
+        if (productsUpdate.error) throw productsUpdate.error;
+      }
+      if (previousCategory && previousCategory.slug !== payload.slug) {
+        const bannersUpdate = await supabase.from('store_banners').update({ target_id: payload.slug }).eq('target_type', 'category').eq('target_id', previousCategory.slug);
+        if (bannersUpdate.error) throw bannersUpdate.error;
+      }
+      if (categoryInBanner) {
+        const { data: existingBanner } = await supabase.from('store_banners').select('id').eq('target_type', 'category').eq('target_id', payload.slug).maybeSingle();
+        const bannerPayload = { title: name, description: '', image_url: image_url || '/category-placeholder.svg', button_label: 'Explorer la catégorie', target_type: 'category' as const, target_id: payload.slug, active: true };
+        const bannerResult = existingBanner
+          ? await supabase.from('store_banners').update(bannerPayload).eq('id', existingBanner.id)
+          : await supabase.from('store_banners').insert(bannerPayload);
+        if (bannerResult.error) throw bannerResult.error;
+      }
+      setCategoryForm(blankCategory); setCategoryFile(null); setEditingCategory(null); setCategoryInBanner(false);
       setMessage(editingCategory ? 'Catégorie modifiée.' : 'Catégorie ajoutée.');
       await loadData();
     } catch (problem) { notify(problem); }
@@ -269,6 +301,7 @@ export function AdminDashboard({ email }: { email: string }) {
                 <input placeholder="Localisation" value={productForm.location} onChange={e => setProductForm({...productForm,location:e.target.value})} className="admin-field" />
                 <input type="url" placeholder="URL de l’image (facultatif si fichier choisi)" value={productForm.image_url} onChange={e => setProductForm({...productForm,image_url:e.target.value})} className="admin-field" />
                 <label className="block rounded-xl border border-dashed border-zinc-300 p-3 text-sm text-zinc-600">Importer une image<input type="file" accept="image/png,image/jpeg,image/webp,image/avif" onChange={e => setProductFile(e.target.files?.[0] ?? null)} className="mt-2 block w-full text-xs" /></label>
+                <label className="flex items-start gap-2 rounded-xl bg-zinc-50 p-3 text-sm text-zinc-700"><input type="checkbox" checked={featureInBanner} onChange={e => setFeatureInBanner(e.target.checked)} className="mt-0.5" /><span><strong>Mettre aussi en bannière d’accueil</strong><span className="mt-0.5 block text-xs text-zinc-500">Créer ou actualiser automatiquement une bannière avec ce produit.</span></span></label>
                 <button disabled={saving} className="w-full rounded-xl bg-zinc-900 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{saving ? 'Enregistrement...' : editingProduct ? 'Enregistrer les modifications' : 'Ajouter le produit'}</button>
               </form>
               <div className="rounded-2xl border border-zinc-200 bg-white p-5"><h2 className="font-semibold">Produits ({products.length})</h2><div className="mt-4 divide-y divide-zinc-100">{products.map(product => <div key={product.id} className="flex items-center gap-3 py-3"><img src={product.image_url || '/product-placeholder.svg'} alt="" className="h-14 w-14 rounded-lg bg-zinc-100 object-cover" /><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{product.name}</p><p className="truncate text-xs text-zinc-500">{product.category} · Stock : {product.stock_quantity}</p></div><button onClick={() => editProduct(product)} className="text-xs font-semibold text-zinc-700 underline">Modifier</button><button onClick={() => void deleteProduct(product)} aria-label="Supprimer le produit" className="rounded-lg p-2 text-zinc-500 hover:bg-red-50 hover:text-red-700"><Trash2 className="h-4 w-4" /></button></div>)}{!products.length && <p className="py-6 text-sm text-zinc-500">Aucun produit.</p>}</div></div>
@@ -280,9 +313,10 @@ export function AdminDashboard({ email }: { email: string }) {
                 <input required placeholder="Nom de la catégorie" value={categoryForm.name} onChange={e => setCategoryForm({...categoryForm,name:e.target.value})} className="admin-field" />
                 <input type="url" placeholder="URL de l’image" value={categoryForm.image_url} onChange={e => setCategoryForm({...categoryForm,image_url:e.target.value})} className="admin-field" />
                 <input type="file" accept="image/*" onChange={e => setCategoryFile(e.target.files?.[0] ?? null)} className="admin-field" />
+                <label className="flex items-start gap-2 rounded-xl bg-zinc-50 p-3 text-sm text-zinc-700"><input type="checkbox" checked={categoryInBanner} onChange={e => setCategoryInBanner(e.target.checked)} className="mt-0.5" /><span><strong>Mettre aussi en bannière d’accueil</strong><span className="mt-0.5 block text-xs text-zinc-500">Créer ou actualiser une bannière pour cette catégorie.</span></span></label>
                 <button disabled={saving} className="w-full rounded-xl bg-zinc-900 px-4 py-3 text-sm font-semibold text-white">{saving ? 'Enregistrement...' : editingCategory ? 'Enregistrer' : 'Ajouter la catégorie'}</button>
               </form>
-              <div className="rounded-2xl border border-zinc-200 bg-white p-5"><h2 className="font-semibold">Catégories existantes</h2><div className="mt-3 divide-y divide-zinc-100">{categories.map(category => <div key={category.id} className="flex items-center gap-3 py-3"><img src={category.image_url || '/category-placeholder.svg'} alt="" className="h-12 w-12 rounded-full object-cover" /><span className="min-w-0 flex-1 text-sm font-medium">{category.name}</span><button onClick={() => {setEditingCategory(category.id);setCategoryForm({name:category.name,image_url:category.image_url ?? ''});setTab('categories');}} className="text-xs underline">Modifier</button><button onClick={() => void deleteCategory(category)} aria-label="Supprimer la catégorie" className="rounded-lg p-2 text-zinc-500 hover:bg-red-50 hover:text-red-700"><Trash2 className="h-4 w-4" /></button></div>)}</div></div>
+              <div className="rounded-2xl border border-zinc-200 bg-white p-5"><h2 className="font-semibold">Catégories existantes</h2><div className="mt-3 divide-y divide-zinc-100">{categories.map(category => <div key={category.id} className="flex items-center gap-3 py-3"><img src={category.image_url || '/category-placeholder.svg'} alt="" className="h-12 w-12 rounded-full object-cover" /><span className="min-w-0 flex-1 text-sm font-medium">{category.name}</span><button onClick={() => {setEditingCategory(category.id);setCategoryForm({name:category.name,image_url:category.image_url ?? ''});setCategoryInBanner(banners.some(b => b.target_type === 'category' && b.target_id === category.slug));setTab('categories');}} className="text-xs underline">Modifier</button><button onClick={() => void deleteCategory(category)} aria-label="Supprimer la catégorie" className="rounded-lg p-2 text-zinc-500 hover:bg-red-50 hover:text-red-700"><Trash2 className="h-4 w-4" /></button></div>)}</div></div>
               <form onSubmit={addSubcategory} className="h-fit space-y-3 rounded-2xl border border-zinc-200 bg-white p-5"><h2 className="font-semibold">Ajouter une sous-catégorie</h2><select required value={subcategoryCategory} onChange={e => setSubcategoryCategory(e.target.value)} className="admin-field"><option value="">Catégorie parente</option>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select><input required placeholder="Nom de la sous-catégorie" value={subcategoryName} onChange={e => setSubcategoryName(e.target.value)} className="admin-field" /><button className="w-full rounded-xl bg-zinc-900 px-4 py-3 text-sm font-semibold text-white">Ajouter la sous-catégorie</button></form>
               <div className="rounded-2xl border border-zinc-200 bg-white p-5"><h2 className="font-semibold">Sous-catégories</h2><div className="mt-3 divide-y divide-zinc-100">{subcategories.map(item => <div key={item.id} className="flex items-center gap-3 py-3"><span className="min-w-0 flex-1"><span className="block text-sm font-medium">{item.name}</span><span className="text-xs text-zinc-500">{categories.find(c => c.id === item.category_id)?.name}</span></span><button onClick={() => void deleteSubcategory(item)} aria-label="Supprimer la sous-catégorie" className="rounded-lg p-2 text-zinc-500 hover:bg-red-50 hover:text-red-700"><Trash2 className="h-4 w-4" /></button></div>)}</div></div>
             </div>}
