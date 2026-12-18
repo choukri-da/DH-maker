@@ -133,7 +133,12 @@ export function AdminDashboard({ email }: { email: string }) {
   async function deleteProduct(product: Product) {
     if (!window.confirm(`Supprimer « ${product.name} » ?`)) return;
     const { error: deleteError } = await supabase.from('products').delete().eq('id', product.id);
-    if (deleteError) notify(deleteError); else { setMessage('Produit supprimé.'); await loadData(); }
+    if (deleteError) notify(deleteError);
+    else {
+      const { error: bannerError } = await supabase.from('store_banners').delete().eq('target_type', 'product').eq('target_id', product.id);
+      if (bannerError) notify(bannerError);
+      else { setMessage('Produit supprimé.'); await loadData(); }
+    }
   }
 
   async function saveCategory(event: FormEvent<HTMLFormElement>) {
@@ -176,7 +181,12 @@ export function AdminDashboard({ email }: { email: string }) {
     if (linked) { setError(`Cette catégorie contient ${linked} produit(s). Réaffectez-les avant de la supprimer.`); return; }
     if (!window.confirm(`Supprimer la catégorie « ${category.name} » et ses sous-catégories ?`)) return;
     const { error: deleteError } = await supabase.from('store_categories').delete().eq('id', category.id);
-    if (deleteError) notify(deleteError); else { setMessage('Catégorie supprimée.'); await loadData(); }
+    if (deleteError) notify(deleteError);
+    else {
+      const { error: bannerError } = await supabase.from('store_banners').delete().eq('target_type', 'category').eq('target_id', category.slug);
+      if (bannerError) notify(bannerError);
+      else { setMessage('Catégorie supprimée.'); await loadData(); }
+    }
   }
 
   async function addSubcategory(event: FormEvent<HTMLFormElement>) {
@@ -200,10 +210,13 @@ export function AdminDashboard({ email }: { email: string }) {
     try {
       const image_url = await uploadImage(bannerFile, 'banners', bannerForm.image_url);
       if (!bannerForm.title.trim() || !image_url) throw new Error('Le titre et l’image de la bannière sont obligatoires.');
+      if ((bannerForm.target_type === 'category' || bannerForm.target_type === 'product') && !bannerForm.target_id) throw new Error('Choisissez la catégorie ou le produit à mettre en avant.');
+      if (bannerForm.target_type === 'url' && !bannerForm.target_url) throw new Error('Ajoutez le lien de destination.');
       const payload = {
         ...bannerForm, title: bannerForm.title.trim(), description: bannerForm.description.trim(),
         image_url, target_id: bannerForm.target_id || null, target_url: bannerForm.target_url || null,
-        active: true, sort_order: editingBanner ? banners.find(b => b.id === editingBanner)?.sort_order ?? 0 : banners.length,
+        active: editingBanner ? banners.find(b => b.id === editingBanner)?.active ?? true : true,
+        sort_order: editingBanner ? banners.find(b => b.id === editingBanner)?.sort_order ?? 0 : banners.length,
       };
       const result = editingBanner
         ? await supabase.from('store_banners').update(payload).eq('id', editingBanner)
