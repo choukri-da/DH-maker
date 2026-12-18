@@ -6,12 +6,20 @@ import { MarketplaceHome } from '@/components/MarketplaceHome';
 async function ProductLoader() {
   const supabase = await createClient();
 
-  // Keep the query compatible with the current products schema.
-  // Subcategory is intentionally omitted until its migration is applied.
-  const { data: products, error } = await supabase
+  let { data: products, error } = await supabase
     .from('products')
-    .select('id, name, description, price, image_url, category, stock_quantity, created_at')
+    .select('id, name, description, price, image_url, category, subcategory, stock_quantity, created_at')
     .order('created_at', { ascending: false });
+
+  // Older Supabase projects may not have the optional subcategory column yet.
+  if (error?.message.includes('subcategory')) {
+    const fallback = await supabase
+      .from('products')
+      .select('id, name, description, price, image_url, category, stock_quantity, created_at')
+      .order('created_at', { ascending: false });
+    products = fallback.data;
+    error = fallback.error;
+  }
 
   if (error) {
     return (
