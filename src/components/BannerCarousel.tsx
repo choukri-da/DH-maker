@@ -54,10 +54,10 @@ export function BannerCarousel({ banners }: { banners: StoreBanner[] }) {
           <Link key={banner.id} href={bannerHref(banner)} className="banner-layout-card group relative isolate min-h-0 overflow-hidden rounded-[26px] bg-zinc-100 ring-1 ring-black/[.04] transition duration-300 hover:-translate-y-0.5 hover:shadow-xl" style={{ "--banner-x": x, "--banner-y": y, "--banner-w": width, "--banner-h": height, "--banner-mobile-w": mobileWidth } as CSSProperties}>
             <img src={banner.image_url} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover transition duration-700 group-hover:scale-[1.035]" />
             <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4 lg:p-5">
-              <div className="max-w-[92%] rounded-2xl bg-white/90 px-4 py-3 shadow-sm backdrop-blur-md sm:max-w-[82%]">
-                <h2 className="line-clamp-2 text-base font-semibold leading-tight tracking-tight text-zinc-950 sm:text-lg">{banner.title}</h2>
-                {banner.description && <p className="mt-1 line-clamp-2 text-xs leading-5 text-zinc-600 sm:text-sm">{banner.description}</p>}
-                <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-zinc-800">{banner.button_label || 'Découvrir'} <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" /></span>
+              <div className="relative max-w-[92%] overflow-hidden rounded-[22px] border border-white/55 bg-gradient-to-br from-white/45 via-white/25 to-white/10 px-4 py-3 shadow-[0_8px_32px_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-2xl backdrop-saturate-150 sm:max-w-[82%]">
+                <h2 className="relative line-clamp-2 text-base font-semibold leading-tight tracking-tight text-zinc-950 sm:text-lg">{banner.title}</h2>
+                {banner.description && <p className="relative mt-1 line-clamp-2 text-xs leading-5 text-zinc-700 sm:text-sm">{banner.description}</p>}
+                <span className="relative mt-2 inline-flex items-center gap-1 text-xs font-semibold text-zinc-900">{banner.button_label || 'Découvrir'} <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" /></span>
               </div>
             </div>
           </Link>
