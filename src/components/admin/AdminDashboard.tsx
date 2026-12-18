@@ -105,13 +105,18 @@ export function AdminDashboard({ email }: { email: string }) {
         if (result.error) throw result.error;
         productId = result.data.id;
       }
-      if (featureInBanner && productId) {
+      if (productId) {
         const { data: existingBanner } = await supabase.from('store_banners').select('id').eq('target_type', 'product').eq('target_id', productId).maybeSingle();
-        const bannerPayload = { title: payload.name, description: payload.description, image_url, button_label: 'Découvrir le produit', target_type: 'product' as const, target_id: productId, active: true };
-        const bannerResult = existingBanner
-          ? await supabase.from('store_banners').update(bannerPayload).eq('id', existingBanner.id)
-          : await supabase.from('store_banners').insert(bannerPayload);
-        if (bannerResult.error) throw bannerResult.error;
+        if (featureInBanner) {
+          const bannerPayload = { title: payload.name, description: payload.description, image_url, button_label: 'Découvrir le produit', target_type: 'product' as const, target_id: productId, active: true };
+          const bannerResult = existingBanner
+            ? await supabase.from('store_banners').update(bannerPayload).eq('id', existingBanner.id)
+            : await supabase.from('store_banners').insert(bannerPayload);
+          if (bannerResult.error) throw bannerResult.error;
+        } else if (existingBanner) {
+          const { error: bannerError } = await supabase.from('store_banners').delete().eq('id', existingBanner.id);
+          if (bannerError) throw bannerError;
+        }
       }
       setProductForm(blankProduct); setProductFile(null); setEditingProduct(null); setFeatureInBanner(false);
       setMessage(editingProduct ? 'Produit modifié.' : 'Produit ajouté.');
@@ -161,13 +166,16 @@ export function AdminDashboard({ email }: { email: string }) {
         const bannersUpdate = await supabase.from('store_banners').update({ target_id: payload.slug }).eq('target_type', 'category').eq('target_id', previousCategory.slug);
         if (bannersUpdate.error) throw bannersUpdate.error;
       }
+      const { data: existingCategoryBanner } = await supabase.from('store_banners').select('id').eq('target_type', 'category').eq('target_id', payload.slug).maybeSingle();
       if (categoryInBanner) {
-        const { data: existingBanner } = await supabase.from('store_banners').select('id').eq('target_type', 'category').eq('target_id', payload.slug).maybeSingle();
         const bannerPayload = { title: name, description: '', image_url: image_url || '/category-placeholder.svg', button_label: 'Explorer la catégorie', target_type: 'category' as const, target_id: payload.slug, active: true };
-        const bannerResult = existingBanner
-          ? await supabase.from('store_banners').update(bannerPayload).eq('id', existingBanner.id)
+        const bannerResult = existingCategoryBanner
+          ? await supabase.from('store_banners').update(bannerPayload).eq('id', existingCategoryBanner.id)
           : await supabase.from('store_banners').insert(bannerPayload);
         if (bannerResult.error) throw bannerResult.error;
+      } else if (existingCategoryBanner) {
+        const { error: bannerError } = await supabase.from('store_banners').delete().eq('id', existingCategoryBanner.id);
+        if (bannerError) throw bannerError;
       }
       setCategoryForm(blankCategory); setCategoryFile(null); setEditingCategory(null); setCategoryInBanner(false);
       setMessage(editingCategory ? 'Catégorie modifiée.' : 'Catégorie ajoutée.');
