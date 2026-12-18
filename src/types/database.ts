@@ -17,7 +17,8 @@ export interface SubcategoryMeta {
 }
 
 export interface CategoryMeta {
-  name: ProductCategory;
+  name: string;
+  slug?: string;
   image: string;
   subcategories: SubcategoryMeta[];
 }
