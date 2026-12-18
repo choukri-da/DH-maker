@@ -14,7 +14,12 @@ export const metadata: Metadata = {
 async function AuthenticatedNavbar() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  return <Navbar userEmail={user?.email} />;
+  let isAdmin = false;
+  if (user) {
+    const { data } = await supabase.from('admin_users').select('user_id').eq('user_id', user.id).maybeSingle();
+    isAdmin = Boolean(data);
+  }
+  return <Navbar userEmail={user?.email} isAdmin={isAdmin} />;
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -22,7 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr">
       <body className="min-h-screen bg-[#f7f7f5] text-zinc-900 antialiased">
         <StoreHydration />
-        <Suspense fallback={<Navbar userEmail={null} />}>
+        <Suspense fallback={<Navbar userEmail={null} isAdmin={false} />}>
           <AuthenticatedNavbar />
         </Suspense>
         <CartDrawer />
