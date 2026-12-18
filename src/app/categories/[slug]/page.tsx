@@ -1,27 +1,18 @@
+import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { CategoryBrowser } from '@/components/CategoryBrowser';
 import { CATEGORY_TREE } from '@/types/database';
 import { createClient } from '@/lib/supabase/server';
 import type { Product } from '@/types/database';
 
-// Category products are fetched from Supabase at request time, not during prerendering.
-export const dynamic = 'force-dynamic';
-
 const categorySlug = (name: string) =>
   name.toLowerCase().replaceAll('&', 'and').replaceAll(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-export default async function CategoryPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
+async function CategoryProducts({ databaseCategory, category }: {
+  databaseCategory: string;
+  category: (typeof CATEGORY_TREE)[number];
 }) {
-  const { slug } = await params;
-  const category = CATEGORY_TREE.find((item) => categorySlug(item.name) === slug);
-
-  if (!category) notFound();
-
   const supabase = await createClient();
-  const databaseCategory = category.name.replaceAll('&', 'and');
 
   let { data, error } = await supabase
     .from('products')
@@ -29,6 +20,7 @@ export default async function CategoryPage({
     .eq('category', databaseCategory)
     .order('created_at', { ascending: false });
 
+  // Support databases where the optional subcategory column has not been added yet.
   if (error?.message.includes('subcategory')) {
     const fallback = await supabase
       .from('products')
@@ -50,4 +42,27 @@ export default async function CategoryPage({
   }
 
   return <CategoryBrowser category={category} products={(data ?? []) as Product[]} />;
+}
+
+export default async function CategoryPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const category = CATEGORY_TREE.find((item) => categorySlug(item.name) === slug);
+
+  if (!category) notFound();
+
+  const databaseCategory = category.name.replaceAll('&', 'and');
+
+  return (
+    <Suspense fallback={
+      <main className="mx-auto max-w-7xl px-4 py-16 text-center text-sm text-zinc-500">
+        Chargement de la catégorie...
+      </main>
+    }>
+      <CategoryProducts category={category} databaseCategory={databaseCategory} />
+    </Suspense>
+  );
 }
