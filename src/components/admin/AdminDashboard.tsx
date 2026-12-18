@@ -12,7 +12,7 @@ type Subcategory = { id: string; category_id: string; name: string; image_url: s
 type Banner = StoreBanner & { active: boolean; sort_order: number };
 type Tab = 'overview' | 'products' | 'categories' | 'banners';
 
-const blankProduct = { name: '', description: '', price: '', image_url: '', category: '', subcategory: '', stock_quantity: '1', location: 'Algérie' };
+const blankProduct = { name: '', description: '', price: '', image_url: '', category: '', subcategory: '', stock_quantity: '1' };
 const blankCategory = { name: '', image_url: '' };
 const blankBanner = { title: '', description: '', image_url: '', button_label: 'Découvrir', target_type: 'catalogue' as Banner['target_type'], target_id: '', target_url: '' };
 
@@ -93,7 +93,6 @@ export function AdminDashboard({ email }: { email: string }) {
         category: productForm.category,
         subcategory: productForm.subcategory || null,
         stock_quantity: Number(productForm.stock_quantity),
-        location: productForm.location.trim() || 'Algérie',
       };
       if (!payload.name || !payload.category || !image_url || !Number.isFinite(payload.price) || payload.price < 0 || !Number.isInteger(payload.stock_quantity) || payload.stock_quantity < 0) throw new Error('Vérifiez le nom, la catégorie, l’image, le prix et le stock.');
       let productId = editingProduct;
@@ -125,7 +124,7 @@ export function AdminDashboard({ email }: { email: string }) {
     setProductForm({
       name: product.name, description: product.description ?? '', price: String(product.price),
       image_url: product.image_url ?? '', category: product.category, subcategory: product.subcategory ?? '',
-      stock_quantity: String(product.stock_quantity), location: product.location ?? 'Algérie',
+      stock_quantity: String(product.stock_quantity),
     });
     setProductFile(null); setFeatureInBanner(banners.some(b => b.target_type === 'product' && b.target_id === product.id)); setTab('products');
   }
@@ -154,7 +153,7 @@ export function AdminDashboard({ email }: { email: string }) {
         : await supabase.from('store_categories').insert(payload);
       if (result.error) throw result.error;
       if (previousCategory && previousCategory.name !== name) {
-        const productsUpdate = await supabase.from('products').update({ category: name }).eq('category', previousCategory.name);
+        const productsUpdate = await supabase.from('products').update({ category: name.replaceAll('&', 'and') }).eq('category', previousCategory.name.replaceAll('&', 'and'));
         if (productsUpdate.error) throw productsUpdate.error;
       }
       if (previousCategory && previousCategory.slug !== payload.slug) {
@@ -177,7 +176,7 @@ export function AdminDashboard({ email }: { email: string }) {
   }
 
   async function deleteCategory(category: Category) {
-    const linked = products.filter(product => product.category === category.name).length;
+    const linked = products.filter(product => product.category === category.name.replaceAll('&', 'and')).length;
     if (linked) { setError(`Cette catégorie contient ${linked} produit(s). Réaffectez-les avant de la supprimer.`); return; }
     if (!window.confirm(`Supprimer la catégorie « ${category.name} » et ses sous-catégories ?`)) return;
     const { error: deleteError } = await supabase.from('store_categories').delete().eq('id', category.id);
@@ -309,9 +308,8 @@ export function AdminDashboard({ email }: { email: string }) {
                 <input required placeholder="Nom du produit" value={productForm.name} onChange={e => setProductForm({...productForm,name:e.target.value})} className="admin-field" />
                 <textarea placeholder="Description" rows={3} value={productForm.description} onChange={e => setProductForm({...productForm,description:e.target.value})} className="admin-field" />
                 <div className="grid grid-cols-2 gap-2"><input required type="number" min="0" step="0.01" placeholder="Prix" value={productForm.price} onChange={e => setProductForm({...productForm,price:e.target.value})} className="admin-field" /><input required type="number" min="0" step="1" placeholder="Stock" value={productForm.stock_quantity} onChange={e => setProductForm({...productForm,stock_quantity:e.target.value})} className="admin-field" /></div>
-                <select required value={productForm.category} onChange={e => setProductForm({...productForm,category:e.target.value,subcategory:''})} className="admin-field"><option value="">Choisir une catégorie</option>{categories.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}</select>
-                <select value={productForm.subcategory} onChange={e => setProductForm({...productForm,subcategory:e.target.value})} className="admin-field"><option value="">Sans sous-catégorie</option>{subcategories.filter(s => categories.find(c => c.id === s.category_id)?.name === productForm.category).map(s => <option key={s.id} value={s.name}>{s.name}</option>)}</select>
-                <input placeholder="Localisation" value={productForm.location} onChange={e => setProductForm({...productForm,location:e.target.value})} className="admin-field" />
+                <select required value={productForm.category} onChange={e => setProductForm({...productForm,category:e.target.value,subcategory:''})} className="admin-field"><option value="">Choisir une catégorie</option>{categories.map(c => <option key={c.id} value={c.name.replaceAll("&", "and")}>{c.name}</option>)}</select>
+                <select value={productForm.subcategory} onChange={e => setProductForm({...productForm,subcategory:e.target.value})} className="admin-field"><option value="">Sans sous-catégorie</option>{subcategories.filter(s => categories.find(c => c.id === s.category_id)?.name.replaceAll('&', 'and') === productForm.category).map(s => <option key={s.id} value={s.name}>{s.name}</option>)}</select>
                 <input type="url" placeholder="URL de l’image (facultatif si fichier choisi)" value={productForm.image_url} onChange={e => setProductForm({...productForm,image_url:e.target.value})} className="admin-field" />
                 <label className="block rounded-xl border border-dashed border-zinc-300 p-3 text-sm text-zinc-600">Importer une image<input type="file" accept="image/png,image/jpeg,image/webp,image/avif" onChange={e => setProductFile(e.target.files?.[0] ?? null)} className="mt-2 block w-full text-xs" /></label>
                 <label className="flex items-start gap-2 rounded-xl bg-zinc-50 p-3 text-sm text-zinc-700"><input type="checkbox" checked={featureInBanner} onChange={e => setFeatureInBanner(e.target.checked)} className="mt-0.5" /><span><strong>Mettre aussi en bannière d’accueil</strong><span className="mt-0.5 block text-xs text-zinc-500">Créer ou actualiser automatiquement une bannière avec ce produit.</span></span></label>
