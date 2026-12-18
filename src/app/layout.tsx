@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 import './globals.css';
 import { createClient } from '@/lib/supabase/server';
 import { Navbar } from '@/components/Navbar';
@@ -12,6 +13,9 @@ export const metadata: Metadata = {
 };
 
 async function AuthenticatedNavbar() {
+  // Authentication depends on the incoming request and must not run during prerendering.
+  await connection();
+
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   let isAdmin = false;
