@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useSyncExternalStore } from 'react';
 import type { CSSProperties } from 'react';
 import { ArrowRight } from 'lucide-react';
 
@@ -26,7 +27,30 @@ function bannerHref(banner: StoreBanner) {
   return '/#catalogue';
 }
 
+// SVG backdrop-filter (real refraction) only works in Chromium; others keep the blur-only glass.
+function subscribeNoop() {
+  return () => {};
+}
+function isChromium() {
+  const brands = (navigator as Navigator & { userAgentData?: { brands: { brand: string }[] } }).userAgentData?.brands;
+  return !!brands?.some(item => item.brand === 'Chromium');
+}
+
+function LiquidGlassFilter() {
+  return (
+    <svg aria-hidden="true" focusable="false" width="0" height="0" className="pointer-events-none absolute">
+      <filter id="dh-liquid-glass" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="noise" />
+        <feGaussianBlur in="noise" stdDeviation="3" result="softNoise" />
+        <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="34" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </svg>
+  );
+}
+
 export function BannerCarousel({ banners }: { banners: StoreBanner[] }) {
+  const refract = useSyncExternalStore(subscribeNoop, isChromium, () => false);
+
   if (!banners.length) {
     return (
       <section className="overflow-hidden rounded-[30px] bg-white ring-1 ring-zinc-200/70">
@@ -45,6 +69,7 @@ export function BannerCarousel({ banners }: { banners: StoreBanner[] }) {
 
   return (
     <section aria-label="Sélections D.H-maker" className="banner-layout-grid">
+      <LiquidGlassFilter />
       {banners.map((banner, index) => {
         const width = Math.min(6, Math.max(1, banner.layout_w ?? (index === 0 ? 6 : 3)));
         const height = Math.min(6, Math.max(1, banner.layout_h ?? (index === 0 ? 3 : 2)));
@@ -66,30 +91,17 @@ export function BannerCarousel({ banners }: { banners: StoreBanner[] }) {
             />
 
             <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4 lg:p-5">
-              <div className="relative isolate w-fit max-w-[min(92%,460px)] overflow-hidden rounded-[25px] border border-white/65 bg-white/[0.24] px-5 py-4 shadow-[0_18px_48px_rgba(15,23,42,0.20),inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(255,255,255,0.28)] backdrop-blur-[30px] backdrop-saturate-[1.8] transition duration-500 group-hover:bg-white/[0.30] group-hover:shadow-[0_22px_56px_rgba(15,23,42,0.24),inset_0_1px_0_rgba(255,255,255,1),inset_0_-1px_0_rgba(255,255,255,0.34)]">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 z-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.58)_0%,rgba(255,255,255,0.18)_42%,rgba(255,255,255,0.06)_100%)]"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_12%_0%,rgba(255,255,255,0.58),transparent_48%),radial-gradient(ellipse_at_100%_100%,rgba(190,220,255,0.18),transparent_54%)] opacity-90"
-                />
-                <div aria-hidden="true" className="pointer-events-none absolute inset-x-5 top-0 z-10 h-px bg-gradient-to-r from-transparent via-white to-transparent" />
-                <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 bottom-0 z-10 h-px bg-gradient-to-r from-transparent via-white/55 to-transparent" />
-
-                <div className="relative z-20">
-                  <h2 className="text-base font-semibold leading-tight tracking-[-0.02em] text-slate-950 sm:text-lg">{banner.title}</h2>
-                  {banner.description && (
-                    <p className="mt-1.5 line-clamp-2 max-w-[52ch] text-xs leading-[1.55] text-slate-800 sm:text-sm">
-                      {banner.description}
-                    </p>
-                  )}
-                  <span className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/75 bg-white/[0.38] px-3.5 py-2 text-xs font-semibold text-slate-950 shadow-[0_3px_12px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-xl transition duration-300 group-hover:bg-white/[0.58]">
-                    {banner.button_label || 'Découvrir'}
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
-                  </span>
-                </div>
+              <div className="liquid-glass w-fit max-w-[min(92%,460px)] px-5 py-4" data-refract={refract || undefined}>
+                <h2 className="liquid-glass-text text-base font-semibold leading-tight tracking-[-0.02em] sm:text-lg">{banner.title}</h2>
+                {banner.description && (
+                  <p className="liquid-glass-text mt-1.5 line-clamp-2 max-w-[52ch] text-xs leading-[1.55] sm:text-sm">
+                    {banner.description}
+                  </p>
+                )}
+                <span className="liquid-glass liquid-glass-pill liquid-glass-text mt-3 inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold" data-refract={refract || undefined}>
+                  {banner.button_label || 'Découvrir'}
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+                </span>
               </div>
             </div>
           </Link>

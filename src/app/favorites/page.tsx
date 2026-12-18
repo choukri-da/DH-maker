@@ -15,7 +15,7 @@ export default async function FavoritesPage() {
       .from('products')
       .select('id, name, description, price, image_url, category, stock_quantity, created_at')
       .order('created_at', { ascending: false });
-    data = fallback.data;
+    data = fallback.data?.map(product => ({ ...product, subcategory: null })) ?? null;
     error = fallback.error;
   }
 
