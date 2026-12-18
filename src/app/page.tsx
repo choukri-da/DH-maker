@@ -32,7 +32,7 @@ async function ProductLoader() {
   const [categoryResult, subcategoryResult, bannerResult] = await Promise.all([
     supabase.from('store_categories').select('id,name,slug,image_url').eq('active', true).order('sort_order'),
     supabase.from('store_subcategories').select('id,category_id,name,image_url').order('sort_order'),
-    supabase.from('store_banners').select('id,title,description,image_url,button_label,target_type,target_id,target_url').eq('active', true).order('sort_order'),
+    supabase.from('store_banners').select('id,title,description,image_url,button_label,target_type,target_id,target_url,layout_x,layout_y,layout_w,layout_h').eq('active', true).order('sort_order'),
   ]);
 
   let categories: CategoryMeta[] = CATEGORY_TREE;
