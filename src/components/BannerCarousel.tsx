@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
 import { ArrowRight } from 'lucide-react';
 
 export interface StoreBanner {
@@ -42,7 +43,7 @@ export function BannerCarousel({ banners }: { banners: StoreBanner[] }) {
     );
   }
   return (
-    <section aria-label="Sélections D.H-maker" className="grid auto-rows-[84px] grid-cols-2 gap-3 sm:auto-rows-[92px] sm:gap-4 lg:auto-rows-[100px] lg:grid-cols-6">
+    <section aria-label="Sélections D.H-maker" className="banner-layout-grid">
       {banners.map((banner, index) => {
         const width = Math.min(6, Math.max(1, banner.layout_w ?? (index === 0 ? 6 : 3)));
         const height = Math.min(6, Math.max(1, banner.layout_h ?? (index === 0 ? 3 : 2)));
@@ -50,7 +51,7 @@ export function BannerCarousel({ banners }: { banners: StoreBanner[] }) {
         const y = Math.min(7 - height, Math.max(1, banner.layout_y ?? (index === 0 ? 1 : 4)));
         const mobileWidth = width >= 3 ? 2 : 1;
         return (
-          <Link key={banner.id} href={bannerHref(banner)} className="group relative isolate min-h-0 overflow-hidden rounded-[26px] bg-zinc-100 ring-1 ring-black/[.04] transition duration-300 hover:-translate-y-0.5 hover:shadow-xl" style={{ gridColumn: `span ${mobileWidth} / span ${mobileWidth}`, gridRow: `span ${height} / span ${height}` }}>
+          <Link key={banner.id} href={bannerHref(banner)} className="banner-layout-card group relative isolate min-h-0 overflow-hidden rounded-[26px] bg-zinc-100 ring-1 ring-black/[.04] transition duration-300 hover:-translate-y-0.5 hover:shadow-xl" style={{ "--banner-x": x, "--banner-y": y, "--banner-w": width, "--banner-h": height, "--banner-mobile-w": mobileWidth } as CSSProperties}>
             <img src={banner.image_url} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover transition duration-700 group-hover:scale-[1.035]" />
             <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4 lg:p-5">
               <div className="max-w-[92%] rounded-2xl bg-white/90 px-4 py-3 shadow-sm backdrop-blur-md sm:max-w-[82%]">
