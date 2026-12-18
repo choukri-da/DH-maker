@@ -5,102 +5,47 @@ import { Heart, Search, ShoppingCart, User } from 'lucide-react';
 import { useStore } from '@/store/useStore';
 
 export function Navbar({ userEmail }: { userEmail?: string | null }) {
-  const { cart, favorites, searchQuery, setSearchQuery, toggleCart, resetFilters } =
-    useStore();
+  const { cart, favorites, searchQuery, setSearchQuery, toggleCart, resetFilters } = useStore();
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        {/* Left: Logo */}
-        <Link
-          href="/"
-          onClick={resetFilters}
-          className="flex shrink-0 items-center gap-2 text-xl font-extrabold tracking-tight text-zinc-900"
-        >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-sm font-bold text-amber-400">
-            DH
-          </span>
-          <span>D.H-maker</span>
+    <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white/95 backdrop-blur">
+      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <Link href="/" onClick={resetFilters} aria-label="D.H-maker accueil" className="flex shrink-0 items-center">
+          <img src="/dh-maker-logo.svg" alt="D.H-maker" className="h-11 w-auto max-w-[190px] object-contain" />
         </Link>
 
-        {/* Center: Search Bar */}
-        <div className="hidden max-w-md flex-1 md:block">
+        <nav className="hidden items-center gap-7 text-sm font-medium text-zinc-600 md:flex">
+          <Link href="/" onClick={resetFilters} className="transition hover:text-zinc-950">Accueil</Link>
+          <Link href="/#categories" className="transition hover:text-zinc-950">Catégories</Link>
+          <Link href="/#new-arrivals" className="transition hover:text-zinc-950">Nouveautés</Link>
+        </nav>
+
+        <div className="hidden max-w-[320px] flex-1 lg:block">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search for products, services..."
-              className="w-full rounded-full border border-zinc-200 bg-zinc-50 py-2 pl-10 pr-4 text-sm text-zinc-900 placeholder:text-zinc-400 transition focus:border-zinc-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900/10"
-            />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+            <input type="search" value={searchQuery} onChange={(event) => { setSearchQuery(event.target.value); document.getElementById('catalogue')?.scrollIntoView({ behavior: 'smooth' }); }} placeholder="Rechercher un produit..." aria-label="Rechercher un produit" className="w-full rounded-full border border-zinc-200 bg-zinc-50 py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-zinc-400 focus:bg-white" />
           </div>
         </div>
 
-        {/* Right: Links & Icons */}
-        <div className="flex items-center gap-1 sm:gap-3">
-          <nav className="hidden items-center gap-5 text-sm font-medium text-zinc-600 lg:flex mr-2">
-            <Link href="/" onClick={resetFilters} className="transition hover:text-zinc-900">
-              Home
-            </Link>
-            <Link href="/#categories" className="transition hover:text-zinc-900">
-              Categories
-            </Link>
-            <Link href="/#new-arrivals" className="transition hover:text-zinc-900">
-              New Arrivals
-            </Link>
-          </nav>
-
-          <Link
-            href="/auth"
-            aria-label="Account"
-            title={userEmail ?? 'Sign in'}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-700 transition hover:bg-zinc-100"
-          >
-            <User className="h-5 w-5" />
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <Link href="/auth" aria-label="Compte" title={userEmail ?? 'Se connecter'} className="flex h-10 w-10 items-center justify-center rounded-full text-zinc-600 transition hover:bg-zinc-100">
+            <User className="h-[18px] w-[18px]" />
           </Link>
-
-          <a
-            href="/favorites"
-            aria-label="Favorites"
-            className="relative flex h-9 w-9 items-center justify-center rounded-full text-zinc-700 transition hover:bg-zinc-100"
-          >
-            <Heart className="h-5 w-5" />
-            {favorites.length > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[10px] font-bold text-white">
-                {favorites.length}
-              </span>
-            )}
-          </a>
-
-          <button
-            onClick={() => toggleCart(true)}
-            aria-label="Shopping cart"
-            className="relative flex h-9 items-center gap-2 rounded-full bg-zinc-900 px-3.5 text-sm font-medium text-white transition hover:bg-zinc-800"
-          >
-            <ShoppingCart className="h-4 w-4" />
-            <span className="hidden sm:inline">Cart</span>
-            {totalItems > 0 && (
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-400 text-xs font-bold text-zinc-900">
-                {totalItems}
-              </span>
-            )}
+          <Link href="/favorites" aria-label={`Favoris, ${favorites.length} produit(s)`} className="relative flex h-10 w-10 items-center justify-center rounded-full text-zinc-600 transition hover:bg-zinc-100">
+            <Heart className="h-[18px] w-[18px]" />
+            {favorites.length > 0 && <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-zinc-900 px-1 text-[9px] font-bold text-white">{favorites.length}</span>}
+          </Link>
+          <button type="button" onClick={() => toggleCart(true)} aria-label={`Ouvrir le panier, ${totalItems} article(s)`} className="relative flex h-10 items-center gap-2 rounded-full bg-zinc-900 px-4 text-xs font-semibold text-white transition hover:bg-zinc-700">
+            <ShoppingCart className="h-4 w-4" /><span className="hidden sm:inline">Panier</span>
+            {totalItems > 0 && <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-white px-1 text-[10px] font-bold text-zinc-900">{totalItems}</span>}
           </button>
         </div>
       </div>
-
-      {/* Mobile Search Bar */}
-      <div className="border-t border-zinc-100 px-4 py-2 md:hidden">
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search for products, services..."
-            className="w-full rounded-full border border-zinc-200 bg-zinc-50 py-2 pl-10 pr-4 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:bg-white focus:outline-none"
-          />
+      <div className="border-t border-zinc-100 px-4 py-2.5 lg:hidden">
+        <div className="relative mx-auto max-w-7xl">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+          <input type="search" value={searchQuery} onChange={(event) => { setSearchQuery(event.target.value); document.getElementById('catalogue')?.scrollIntoView({ behavior: 'smooth' }); }} placeholder="Rechercher un produit..." aria-label="Rechercher un produit" className="w-full rounded-full border border-zinc-200 bg-zinc-50 py-2.5 pl-10 pr-4 text-sm outline-none focus:border-zinc-400 focus:bg-white" />
         </div>
       </div>
     </header>
