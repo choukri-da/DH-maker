@@ -20,11 +20,21 @@ export default async function CategoryPage({
   const supabase = await createClient();
   const databaseCategory = category.name.replaceAll('&', 'and');
 
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from('products')
-    .select('id, name, description, price, image_url, category, stock_quantity, created_at')
+    .select('id, name, description, price, image_url, category, subcategory, stock_quantity, created_at')
     .eq('category', databaseCategory)
     .order('created_at', { ascending: false });
+
+  if (error?.message.includes('subcategory')) {
+    const fallback = await supabase
+      .from('products')
+      .select('id, name, description, price, image_url, category, stock_quantity, created_at')
+      .eq('category', databaseCategory)
+      .order('created_at', { ascending: false });
+    data = fallback.data;
+    error = fallback.error;
+  }
 
   if (error) {
     return (
