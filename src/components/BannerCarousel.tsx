@@ -17,6 +17,7 @@ export interface StoreBanner {
 
 function bannerHref(banner: StoreBanner) {
   if (banner.target_type === 'category' && banner.target_id) return `/categories/${banner.target_id}`;
+  if (banner.target_type === 'product' && banner.target_id) return `/#product-${banner.target_id}`;
   if (banner.target_type === 'url' && banner.target_url && /^(https?:\/\/|\/)/i.test(banner.target_url)) return banner.target_url;
   return '/#catalogue';
 }
