@@ -90,7 +90,7 @@ export function BannerCarousel({ banners }: { banners: StoreBanner[] }) {
               className="absolute inset-0 -z-10 h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.04]"
             />
 
-            <div className="absolute inset-0 flex items-center justify-center p-4 sm:p-6 lg:p-8">
+            <div className="absolute inset-x-0 bottom-0 flex justify-center p-4 sm:p-6 lg:p-8">
               <div className="liquid-glass w-[min(88%,560px)] max-w-full px-7 py-6 sm:px-9 sm:py-8 lg:px-10 lg:py-9" data-refract={refract || undefined}>
                 <h2 className="liquid-glass-text text-lg font-semibold leading-tight tracking-[-0.02em] sm:text-xl lg:text-2xl">{banner.title}</h2>
                 {banner.description && (
