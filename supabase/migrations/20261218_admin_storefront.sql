@@ -1,4 +1,6 @@
 -- D.H-maker: admin access, editable categories and dynamic homepage banners.
+alter table public.products add column if not exists subcategory text;
+create index if not exists products_subcategory_idx on public.products (subcategory);
 create table if not exists public.admin_users (
   user_id uuid primary key references auth.users(id) on delete cascade,
   created_at timestamptz not null default now()
