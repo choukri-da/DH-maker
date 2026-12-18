@@ -41,8 +41,8 @@ async function CategoryContent({ slug }: { slug: string }) {
   if (error?.message.includes('subcategory')) {
     const fallback = await supabase
       .from('products')
-      .select('id,name,description,price,image_url,category,stock_quantity,created_at,location')
-      .eq('category', category.name)
+      .select('id,name,description,price,image_url,category,stock_quantity,created_at')
+      .eq('category', category.name.replaceAll('&', 'and'))
       .order('created_at', { ascending: false });
     if (fallback.error) return <main className="mx-auto max-w-7xl px-4 py-12">Impossible de charger cette catégorie : {fallback.error.message}</main>;
     return <CategoryBrowser category={category} products={(fallback.data ?? []) as Product[]} />;
