@@ -20,7 +20,7 @@ as $$
 $$;
 
 revoke all on function public.is_store_admin() from public;
-grant execute on function public.is_store_admin() to authenticated;
+grant execute on function public.is_store_admin() to anon, authenticated;
 
 create table if not exists public.store_categories (
   id uuid primary key default gen_random_uuid(),
@@ -155,6 +155,12 @@ using (
 create policy "Admins manage banners"
 on public.store_banners for all to authenticated
 using (public.is_store_admin()) with check (public.is_store_admin());
+
+-- Replace the old broad authenticated write policies: only admins may manage products.
+drop policy if exists "Authenticated users can insert products" on public.products;
+drop policy if exists "Authenticated users can update products" on public.products;
+alter table public.products enable row level security;
+alter table public.products drop constraint if exists products_category_check;
 
 create policy "Admins manage products"
 on public.products for all to authenticated
