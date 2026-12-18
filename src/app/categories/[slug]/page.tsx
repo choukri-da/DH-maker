@@ -4,6 +4,9 @@ import { CATEGORY_TREE } from '@/types/database';
 import { createClient } from '@/lib/supabase/server';
 import type { Product } from '@/types/database';
 
+// Category products are fetched from Supabase at request time, not during prerendering.
+export const dynamic = 'force-dynamic';
+
 const categorySlug = (name: string) =>
   name.toLowerCase().replaceAll('&', 'and').replaceAll(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
