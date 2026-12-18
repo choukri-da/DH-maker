@@ -77,7 +77,18 @@ export function AdminDashboard({ email }: { email: string }) {
   }
 
   function notify(problem: unknown) {
-    setError(problem instanceof Error ? problem.message : String(problem));
+    if (problem && typeof problem === 'object') {
+      const issue = problem as { message?: unknown; details?: unknown; hint?: unknown; code?: unknown };
+      const parts = [
+        typeof issue.message === 'string' ? issue.message : '',
+        typeof issue.details === 'string' ? issue.details : '',
+        typeof issue.hint === 'string' ? `Conseil : ${issue.hint}` : '',
+        typeof issue.code === 'string' ? `Code : ${issue.code}` : '',
+      ].filter(Boolean);
+      setError(parts.join(' — ') || JSON.stringify(problem));
+    } else {
+      setError(problem instanceof Error ? problem.message : String(problem));
+    }
     setMessage('');
   }
 
