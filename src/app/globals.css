@@ -34,3 +34,26 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     transition-duration: .01ms !important;
   }
 }
+
+
+.banner-layout-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: 100px;
+  gap: 16px;
+}
+.banner-layout-card {
+  grid-column: var(--banner-x) / span var(--banner-w);
+  grid-row: var(--banner-y) / span var(--banner-h);
+}
+@media (max-width: 767px) {
+  .banner-layout-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 76px;
+    gap: 12px;
+  }
+  .banner-layout-card {
+    grid-column: span var(--banner-mobile-w);
+    grid-row: span var(--banner-h);
+  }
+}
