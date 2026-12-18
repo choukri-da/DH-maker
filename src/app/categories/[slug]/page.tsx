@@ -34,8 +34,8 @@ async function CategoryContent({ slug }: { slug: string }) {
 
   const { data, error } = await supabase
     .from('products')
-    .select('id,name,description,price,image_url,category,subcategory,stock_quantity,created_at,location')
-    .eq('category', category.name)
+    .select('id,name,description,price,image_url,category,subcategory,stock_quantity,created_at')
+    .eq('category', category.name.replaceAll('&', 'and'))
     .order('created_at', { ascending: false });
 
   if (error?.message.includes('subcategory')) {
