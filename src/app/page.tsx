@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { connection } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import type { Product, CategoryMeta } from '@/types/database';
 import { CATEGORY_TREE } from '@/types/database';
@@ -6,6 +7,8 @@ import { MarketplaceHome } from '@/components/MarketplaceHome';
 import type { StoreBanner } from '@/components/BannerCarousel';
 
 async function ProductLoader() {
+  // Product data is request-dependent; prevent prerendering this subtree.
+  await connection();
   const supabase = await createClient();
 
   let { data: products, error } = await supabase
