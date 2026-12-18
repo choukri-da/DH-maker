@@ -26,7 +26,7 @@ export function ProductCard({ product }: { product: Product }) {
         <h3 className="mt-1 line-clamp-2 text-sm font-semibold text-zinc-900">{product.name}</h3>
         <p className="mt-2 flex items-center gap-1 text-xs text-zinc-500"><MapPin className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{product.location ?? 'Algérie'}</span></p>
         <div className="mt-auto flex items-center justify-between gap-3 border-t border-zinc-100 pt-3">
-          <div><p className="text-lg font-bold text-zinc-900">{priceFormatter.format(Number(product.price))} DA</p><p className="text-[11px] text-zinc-400">{inStock ? `${product.stock_quantity} disponible(s)` : 'Indisponible'}</p></div>
+          <div><p className="text-lg font-bold text-zinc-900" >${priceFormatter.format(Number(product.price))}</p><p className="text-[11px] text-zinc-400">{inStock ? `${product.stock_quantity} disponible(s)` : 'Indisponible'}</p></div>
           <button type="button" disabled={!inStock} onClick={() => addToCart(product)} className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-3.5 py-2.5 text-xs font-semibold text-white transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-500"><ShoppingBag className="h-3.5 w-3.5" /> Ajouter</button>
         </div>
       </div>
