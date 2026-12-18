@@ -26,7 +26,7 @@ export function BannerCarousel({ banners }: { banners: StoreBanner[] }) {
   const [active, setActive] = useState(0);
 
   useEffect(() => {
-    if (banners.length < 2) return;
+    if (banners.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const timer = window.setInterval(() => setActive(current => (current + 1) % banners.length), 6000);
     return () => window.clearInterval(timer);
   }, [banners.length]);
