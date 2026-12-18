@@ -91,7 +91,7 @@ export function BannerCarousel({ banners }: { banners: StoreBanner[] }) {
             />
 
             <div className="absolute inset-x-0 bottom-0 flex justify-center p-4 sm:p-6 lg:p-8">
-              <div className="liquid-glass w-[min(88%,560px)] max-w-full px-7 py-6 sm:px-9 sm:py-8 lg:px-10 lg:py-9" data-refract={refract || undefined}>
+              <div className="liquid-glass w-[min(84%,520px)] max-w-full px-6 py-5 sm:px-8 sm:py-7 lg:px-9 lg:py-8" data-refract={refract || undefined}>
                 <h2 className="liquid-glass-text text-lg font-semibold leading-tight tracking-[-0.02em] sm:text-xl lg:text-2xl">{banner.title}</h2>
                 {banner.description && (
                   <p className="liquid-glass-text mt-2 line-clamp-3 max-w-[52ch] text-sm leading-relaxed sm:text-base">
