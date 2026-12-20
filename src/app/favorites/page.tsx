@@ -1,21 +1,32 @@
+
+import { Suspense } from 'react';
 import { createClient } from '@/lib/supabase/server';
 import type { Product } from '@/types/database';
 import { FavoritesBrowser } from '@/components/FavoritesBrowser';
 
-export default async function FavoritesPage() {
+async function FavoritesContent() {
   const supabase = await createClient();
 
   let { data, error } = await supabase
     .from('products')
-    .select('id, name, description, price, image_url, category, subcategory, stock_quantity, created_at')
+    .select(
+      'id, name, description, price, image_url, category, subcategory, stock_quantity, created_at'
+    )
     .order('created_at', { ascending: false });
 
   if (error?.message.includes('subcategory')) {
     const fallback = await supabase
       .from('products')
-      .select('id, name, description, price, image_url, category, stock_quantity, created_at')
+      .select(
+        'id, name, description, price, image_url, category, stock_quantity, created_at'
+      )
       .order('created_at', { ascending: false });
-    data = fallback.data?.map(product => ({ ...product, subcategory: null })) ?? null;
+
+    data = fallback.data?.map(product => ({
+      ...product,
+      subcategory: null,
+    })) ?? null;
+
     error = fallback.error;
   }
 
@@ -30,4 +41,20 @@ export default async function FavoritesPage() {
   }
 
   return <FavoritesBrowser products={(data ?? []) as Product[]} />;
+}
+
+export default function FavoritesPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto max-w-7xl px-4 py-12">
+          <p className="text-sm text-zinc-500">
+            Chargement des favoris...
+          </p>
+        </main>
+      }
+    >
+      <FavoritesContent />
+    </Suspense>
+  );
 }
