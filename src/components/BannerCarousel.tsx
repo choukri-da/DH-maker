@@ -51,21 +51,7 @@ function LiquidGlassFilter() {
 export function BannerCarousel({ banners }: { banners: StoreBanner[] }) {
   const refract = useSyncExternalStore(subscribeNoop, isChromium, () => false);
 
-  if (!banners.length) {
-    return (
-      <section className="overflow-hidden rounded-[30px] bg-white ring-1 ring-zinc-200/70">
-        <div className="grid min-h-[390px] items-center md:grid-cols-[1.05fr_.95fr]">
-          <div className="px-7 py-12 sm:px-12 md:py-16">
-            <p className="text-xs font-semibold uppercase tracking-[.18em] text-zinc-500">D.H-maker</p>
-            <h1 className="mt-4 max-w-xl text-4xl font-semibold leading-[1.08] tracking-[-.035em] text-zinc-950 sm:text-5xl">Les bons accessoires pour simplifier votre quotidien.</h1>
-            <p className="mt-5 max-w-lg text-base leading-7 text-zinc-600">Maison, automobile, équipements professionnels et bien plus : explorez les catégories et trouvez ce qu’il vous faut.</p>
-            <Link href="/#categories" className="mt-8 inline-flex items-center gap-2 rounded-full bg-zinc-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-zinc-700">Explorer les catégories <ArrowRight className="h-4 w-4" /></Link>
-          </div>
-          <div className="hidden h-full min-h-[390px] md:block"><img src="/category-placeholder.svg" alt="" className="h-full w-full object-cover" /></div>
-        </div>
-      </section>
-    );
-  }
+  if (!banners.length) return null;
 
   return (
     <section aria-label="Sélections D.H-maker" className="banner-layout-grid">
@@ -81,8 +67,10 @@ export function BannerCarousel({ banners }: { banners: StoreBanner[] }) {
           <Link
             key={banner.id}
             href={bannerHref(banner)}
-            className="banner-layout-card group relative isolate min-h-0 overflow-hidden rounded-[26px] bg-zinc-100 ring-1 ring-black/[.04] transition duration-500 hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2"
-            style={{ "--banner-x": x, "--banner-y": y, "--banner-w": width, "--banner-h": height, "--banner-mobile-w": mobileWidth } as CSSProperties}
+            className="banner-layout-card group relative isolate min-h-0 overflow-hidden [container-type:size] rounded-[28px] bg-zinc-100 ring-1 ring-black/[.04] transition duration-500 hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2"
+            data-reveal="scale"
+            data-spot
+            style={{ "--banner-x": x, "--banner-y": y, "--banner-w": width, "--banner-h": height, "--banner-mobile-w": mobileWidth, "--d": `${Math.min(index, 4) * 90}ms` } as CSSProperties}
           >
             <img
               src={banner.image_url}
@@ -94,11 +82,11 @@ export function BannerCarousel({ banners }: { banners: StoreBanner[] }) {
               <div className="liquid-glass w-fit max-w-[min(92%,460px)] px-5 py-4" data-refract={refract || undefined}>
                 <h2 className="liquid-glass-text text-base font-semibold leading-tight tracking-[-0.02em] sm:text-lg">{banner.title}</h2>
                 {banner.description && (
-                  <p className="liquid-glass-text mt-1.5 line-clamp-2 max-w-[52ch] text-xs leading-[1.55] sm:text-sm">
+                  <p className="liquid-glass-text liquid-glass-desc mt-1.5 line-clamp-2 max-w-[52ch] text-xs leading-[1.55] sm:text-sm">
                     {banner.description}
                   </p>
                 )}
-                <span className="liquid-glass liquid-glass-pill liquid-glass-text mt-3 inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold" data-refract={refract || undefined}>
+                <span className="liquid-glass liquid-glass-pill liquid-glass-cta liquid-glass-text mt-3 inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold" data-refract={refract || undefined}>
                   {banner.button_label || 'Découvrir'}
                   <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
                 </span>

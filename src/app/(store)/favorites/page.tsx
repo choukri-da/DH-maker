@@ -1,8 +1,13 @@
+import { Suspense } from 'react';
+import { connection } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import type { Product } from '@/types/database';
 import { FavoritesBrowser } from '@/components/FavoritesBrowser';
+import { PageSkeleton } from '@/components/PageSkeleton';
 
-export default async function FavoritesPage() {
+async function FavoritesLoader() {
+  // Product data is request-dependent; prevent prerendering this subtree.
+  await connection();
   const supabase = await createClient();
 
   let { data, error } = await supabase
@@ -21,13 +26,13 @@ export default async function FavoritesPage() {
 
   if (error) {
     return (
-      <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <p className="rounded-xl border border-zinc-200 bg-white p-4 text-sm text-zinc-700">
-          Impossible de charger les favoris : {error.message}
-        </p>
-      </main>
+      <main className="ap-page"><div className="ap-wrap ap-catpage"><div className="ap-empty-box"><p className="ap-empty-title">Impossible de charger les favoris.</p><p className="ap-empty-text">{error.message}</p></div></div></main>
     );
   }
 
   return <FavoritesBrowser products={(data ?? []) as Product[]} />;
+}
+
+export default function FavoritesPage() {
+  return <Suspense fallback={<PageSkeleton label="Chargement des favoris…" />}><FavoritesLoader /></Suspense>;
 }

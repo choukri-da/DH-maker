@@ -5,6 +5,7 @@ import type { Product, CategoryMeta } from '@/types/database';
 import { CATEGORY_TREE } from '@/types/database';
 import { MarketplaceHome } from '@/components/MarketplaceHome';
 import type { StoreBanner } from '@/components/BannerCarousel';
+import { PageSkeleton } from '@/components/PageSkeleton';
 
 async function ProductLoader() {
   // Product data is request-dependent; prevent prerendering this subtree.
@@ -26,7 +27,7 @@ async function ProductLoader() {
   }
 
   if (error) {
-    return <div className="mx-auto max-w-7xl px-4 py-12"><div className="rounded-xl border border-zinc-200 bg-white p-4 text-sm text-zinc-700">Impossible de charger les produits : {error.message}</div></div>;
+    return <main className="ap-page"><div className="ap-wrap ap-catpage"><div className="ap-empty-box"><p className="ap-empty-title">Impossible de charger les produits.</p><p className="ap-empty-text">{error.message}</p></div></div></main>;
   }
 
   const [categoryResult, subcategoryResult, bannerResult] = await Promise.all([
@@ -51,5 +52,5 @@ async function ProductLoader() {
 }
 
 export default function HomePage() {
-  return <Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-16 text-center text-sm text-zinc-500">Chargement de D.H-maker...</div>}><ProductLoader /></Suspense>;
+  return <Suspense fallback={<PageSkeleton label="Chargement de D.H-maker…" />}><ProductLoader /></Suspense>;
 }
