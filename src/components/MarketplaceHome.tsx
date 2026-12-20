@@ -1,15 +1,19 @@
 'use client';
 
 import { useMemo } from 'react';
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Search, Sparkles } from 'lucide-react';
+import { ChevronRight, X } from 'lucide-react';
 import { CATEGORY_TREE, type CategoryMeta, type Product } from '@/types/database';
 import { useStore } from '@/store/useStore';
 import { ProductCard } from './ProductCard';
 import { SafeImage } from './SafeImage';
+import { HScroller } from './HScroller';
 import { BannerCarousel, type StoreBanner } from './BannerCarousel';
 
 const slugify = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replaceAll('&', 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const delay = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties;
+const heroWords = ['Équipez', 'votre', 'quotidien.'];
 
 export function MarketplaceHome({ products, categories = CATEGORY_TREE, banners = [] }: {
   products: Product[];
@@ -17,6 +21,7 @@ export function MarketplaceHome({ products, categories = CATEGORY_TREE, banners 
   banners?: StoreBanner[];
 }) {
   const searchQuery = useStore((state) => state.searchQuery);
+  const resetFilters = useStore((state) => state.resetFilters);
   const newestProducts = useMemo(
     () => [...products].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 3),
     [products]
@@ -31,51 +36,111 @@ export function MarketplaceHome({ products, categories = CATEGORY_TREE, banners 
       (product.subcategory ?? '').toLowerCase().includes(query)
     );
   }, [products, searchQuery]);
+  const hasQuery = searchQuery.trim().length > 0;
 
   return (
-    <main className="min-h-screen bg-[#f7f7f5] text-zinc-900">
-      <div className="mx-auto max-w-7xl space-y-14 px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
-        <BannerCarousel banners={banners} />
+    <main className="ap-page">
+      <section className="ap-hero" aria-labelledby="hero-title">
+        <div aria-hidden="true" className="ap-blob ap-blob-a" />
+        <div aria-hidden="true" className="ap-blob ap-blob-b" />
+        <div aria-hidden="true" className="ap-blob ap-blob-c" />
+        <div className="ap-wrap ap-hero-inner">
+          <p className="ap-eyebrow ap-rise" style={{ '--i': 0 } as CSSProperties}>D.H-maker</p>
+          <h1 id="hero-title" className="ap-h1">
+            {heroWords.map((word, index) => (
+              <span key={word} className={`ap-word ${index === heroWords.length - 1 ? 'ap-grad' : ''}`} style={{ '--i': index } as CSSProperties}>{word}</span>
+            ))}
+          </h1>
+          <p className="ap-lead ap-rise" style={{ '--i': 4 } as CSSProperties}>Maison, automobile, jardin et équipements professionnels. Tout ce qu’il vous faut, au même endroit.</p>
+          <div className="ap-hero-cta ap-rise" style={{ '--i': 5 } as CSSProperties}>
+            <Link href="/#catalogue" className="ap-btn">Explorer le catalogue</Link>
+            <Link href="/#new-arrivals" className="ap-link">Voir les nouveautés <ChevronRight className="h-5 w-5" /></Link>
+          </div>
+        </div>
+      </section>
 
-        <section id="new-arrivals" className="scroll-mt-28 space-y-6">
-          <div className="flex flex-wrap items-end justify-between gap-4">
+      {banners.length > 0 && (
+        <section className="ap-wrap ap-banners" aria-label="Sélections">
+          <BannerCarousel banners={banners} />
+        </section>
+      )}
+
+      <section id="new-arrivals" className="ap-section scroll-mt-12">
+        <div className="ap-wrap">
+          <div className="ap-head" data-reveal>
             <div>
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[.18em] text-zinc-500"><Sparkles className="h-3.5 w-3.5" /> Tout juste ajouté</div>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Les nouveautés</h2>
-              <p className="mt-2 text-sm text-zinc-500">Les derniers produits arrivés dans la boutique.</p>
+              <p className="ap-eyebrow">Nouveautés</p>
+              <h2 className="ap-h2">Tout juste arrivé.</h2>
+              <p className="ap-lead ap-lead-sm">Les derniers produits ajoutés à la boutique.</p>
             </div>
-            <a href="#catalogue" className="inline-flex items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-800 transition hover:border-zinc-500">Voir le catalogue <ArrowRight className="h-4 w-4" /></a>
+            <Link href="/#catalogue" className="ap-link">Voir le catalogue <ChevronRight className="h-5 w-5" /></Link>
           </div>
-          {newestProducts.length ? <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-            {newestProducts.map(product => <Link key={product.id} href={`/#product-${product.id}`} className="group block">
-              <div className="aspect-[5/4] overflow-hidden rounded-2xl bg-zinc-100"><SafeImage src={product.image_url} fallbackSrc="/product-placeholder.svg" alt={product.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.035]" /></div>
-              <div className="mt-3 flex items-center justify-between gap-3"><h3 className="text-sm font-semibold text-zinc-900 transition group-hover:text-zinc-600">{product.name}</h3><ArrowRight className="h-4 w-4 shrink-0 text-zinc-400 transition group-hover:translate-x-1" /></div>
-            </Link>)}
-          </div> : <div className="rounded-2xl border border-dashed border-zinc-300 bg-white px-6 py-12 text-center text-sm text-zinc-500">Les nouveautés apparaîtront ici dès leur publication.</div>}
-        </section>
+          {newestProducts.length ? (
+            <div className="ap-tiles">
+              {newestProducts.map((product, index) => (
+                <div key={product.id} data-reveal="scale" style={delay(index * 100)}>
+                  <Link href={`/#product-${product.id}`} data-tilt="6" data-spot className="ap-tile ap-spot">
+                    <SafeImage src={product.image_url} fallbackSrc="/product-placeholder.svg" alt="" className="ap-tile-img" />
+                    <div className="ap-tile-text">
+                      <p>{product.category}</p>
+                      <h3>{product.name}</h3>
+                      <span>Découvrir <ChevronRight className="h-4 w-4" /></span>
+                    </div>
+                  </Link>
+                </div>
+              ))}
+            </div>
+          ) : <div className="ap-empty-box">Les nouveautés apparaîtront ici dès leur publication.</div>}
+        </div>
+      </section>
 
-        <section id="categories" className="scroll-mt-28 space-y-6">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div><p className="text-xs font-semibold uppercase tracking-[.18em] text-zinc-500">Explorer</p><h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Que recherchez-vous ?</h2><p className="mt-2 text-sm text-zinc-500">Parcourez nos univers et leurs sous-catégories.</p></div>
-            <span className="text-xs text-zinc-500">{categories.length} catégories</span>
+      <section id="categories" className="ap-section ap-band scroll-mt-12">
+        <div className="ap-wrap">
+          <div className="ap-head" data-reveal>
+            <div>
+              <p className="ap-eyebrow">Explorer</p>
+              <h2 className="ap-h2">Que recherchez-vous ?</h2>
+              <p className="ap-lead ap-lead-sm">Parcourez nos univers et leurs sous-catégories.</p>
+            </div>
           </div>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-4 lg:grid-cols-8">
-            {categories.map(category => <Link key={category.slug ?? category.name} href={`/categories/${category.slug ?? slugify(category.name)}`} className="group flex flex-col items-center text-center">
-              <div className="aspect-square w-full max-w-[132px] overflow-hidden rounded-full border border-zinc-200 bg-white p-1 shadow-sm transition duration-300 group-hover:-translate-y-1 group-hover:shadow-md"><SafeImage src={category.image} fallbackSrc="/category-placeholder.svg" alt="" className="h-full w-full rounded-full object-cover" /></div>
-              <span className="mt-3 max-w-[150px] text-xs font-semibold leading-5 text-zinc-800 transition group-hover:text-zinc-500 sm:text-sm">{category.name}</span>
-            </Link>)}
+          <div data-reveal style={delay(80)}>
+            <HScroller label="Catégories">
+              {categories.map(category => (
+                <Link key={category.slug ?? category.name} href={`/categories/${category.slug ?? slugify(category.name)}`} className="ap-cat">
+                  <span className="ap-cat-img"><SafeImage src={category.image} fallbackSrc="/category-placeholder.svg" alt="" className="h-full w-full object-cover" /></span>
+                  <span className="ap-cat-name">{category.name}</span>
+                </Link>
+              ))}
+            </HScroller>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section id="catalogue" className="scroll-mt-28 space-y-6">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-zinc-200 pb-4">
-            <div><p className="text-xs font-semibold uppercase tracking-[.18em] text-zinc-500">La sélection D.H-maker</p><h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{searchQuery.trim() ? 'Résultats de recherche' : 'Tout le catalogue'}</h2><p className="mt-1 text-sm text-zinc-500">{filteredProducts.length} produit{filteredProducts.length > 1 ? 's' : ''}</p></div>
-            <Search className="h-5 w-5 text-zinc-400" />
+      <section id="catalogue" className="ap-section scroll-mt-12">
+        <div className="ap-wrap">
+          <div className="ap-head" data-reveal>
+            <div>
+              <p className="ap-eyebrow">La sélection D.H-maker</p>
+              <h2 className="ap-h2">{hasQuery ? 'Résultats de recherche.' : 'Tout le catalogue.'}</h2>
+              <p className="ap-lead ap-lead-sm" aria-live="polite">{filteredProducts.length} produit{filteredProducts.length > 1 ? 's' : ''}</p>
+            </div>
+            {hasQuery && (
+              <button type="button" onClick={resetFilters} className="ap-pill-btn">
+                « {searchQuery.trim()} » <X className="h-4 w-4" aria-hidden="true" /><span className="sr-only">Effacer la recherche</span>
+              </button>
+            )}
           </div>
-          {filteredProducts.length ? <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">{filteredProducts.map(product => <ProductCard key={product.id} product={product} />)}</div> : <div className="rounded-2xl border border-dashed border-zinc-300 bg-white px-6 py-12 text-center"><p className="font-semibold text-zinc-800">Aucun produit trouvé.</p><p className="mt-1 text-sm text-zinc-500">Essayez un autre mot-clé.</p></div>}
-        </section>
-        <footer className="border-t border-zinc-200 pt-6 text-center text-xs text-zinc-500">D.H-maker · Accessoires et équipements du quotidien</footer>
-      </div>
+          {filteredProducts.length ? (
+            <div className="ap-grid">{filteredProducts.map((product, index) => <ProductCard key={product.id} product={product} index={index} />)}</div>
+          ) : (
+            <div className="ap-empty-box">
+              <p className="ap-empty-title">Aucun produit trouvé.</p>
+              <p className="ap-empty-text">Essayez un autre mot-clé ou parcourez les catégories.</p>
+              {hasQuery && <button type="button" onClick={resetFilters} className="ap-btn ap-btn-sm">Effacer la recherche</button>}
+            </div>
+          )}
+        </div>
+      </section>
     </main>
   );
 }

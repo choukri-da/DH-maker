@@ -3,8 +3,10 @@ import { notFound } from 'next/navigation';
 import { CategoryBrowser } from '@/components/CategoryBrowser';
 import { CATEGORY_TREE, type CategoryMeta, type Product } from '@/types/database';
 import { createClient } from '@/lib/supabase/server';
+import { PageSkeleton } from '@/components/PageSkeleton';
 
-async function CategoryContent({ slug }: { slug: string }) {
+async function CategoryContent({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   const supabase = await createClient();
   const { data: dbCategory } = await supabase
     .from('store_categories')
@@ -44,15 +46,15 @@ async function CategoryContent({ slug }: { slug: string }) {
       .select('id,name,description,price,image_url,category,stock_quantity,created_at')
       .eq('category', category.name.replaceAll('&', 'and'))
       .order('created_at', { ascending: false });
-    if (fallback.error) return <main className="mx-auto max-w-7xl px-4 py-12">Impossible de charger cette catégorie : {fallback.error.message}</main>;
+    if (fallback.error) return <main className="ap-page"><div className="ap-wrap ap-catpage"><div className="ap-empty-box"><p className="ap-empty-title">Impossible de charger cette catégorie.</p><p className="ap-empty-text">{fallback.error.message}</p></div></div></main>;
     return <CategoryBrowser category={category} products={(fallback.data ?? []) as Product[]} />;
   }
 
-  if (error) return <main className="mx-auto max-w-7xl px-4 py-12">Impossible de charger cette catégorie : {error.message}</main>;
+  if (error) return <main className="ap-page"><div className="ap-wrap ap-catpage"><div className="ap-empty-box"><p className="ap-empty-title">Impossible de charger cette catégorie.</p><p className="ap-empty-text">{error.message}</p></div></div></main>;
   return <CategoryBrowser category={category} products={(data ?? []) as Product[]} />;
 }
 
-export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  return <Suspense fallback={<main className="mx-auto max-w-7xl px-4 py-16 text-center text-sm text-zinc-500">Chargement de la catégorie...</main>}><CategoryContent slug={slug} /></Suspense>;
+export default function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
+  // `params` is runtime data, so it is read inside the Suspense boundary.
+  return <Suspense fallback={<PageSkeleton label="Chargement de la catégorie…" />}><CategoryContent params={params} /></Suspense>;
 }
