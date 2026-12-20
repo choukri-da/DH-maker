@@ -41,14 +41,11 @@ export function MarketplaceHome({ products, categories = CATEGORY_TREE, banners 
   return (
     <main className="ap-page">
       <section className="ap-hero" aria-labelledby="hero-title">
-        <div aria-hidden="true" className="ap-blob ap-blob-a" />
-        <div aria-hidden="true" className="ap-blob ap-blob-b" />
-        <div aria-hidden="true" className="ap-blob ap-blob-c" />
         <div className="ap-wrap ap-hero-inner">
           <p className="ap-eyebrow ap-rise" style={{ '--i': 0 } as CSSProperties}>D.H-maker</p>
           <h1 id="hero-title" className="ap-h1">
             {heroWords.map((word, index) => (
-              <span key={word} className={`ap-word ${index === heroWords.length - 1 ? 'ap-grad' : ''}`} style={{ '--i': index } as CSSProperties}>{word}</span>
+              <span key={word} className="ap-word" style={{ '--i': index } as CSSProperties}>{word}</span>
             ))}
           </h1>
           <p className="ap-lead ap-rise" style={{ '--i': 4 } as CSSProperties}>Maison, automobile, jardin et équipements professionnels. Tout ce qu’il vous faut, au même endroit.</p>
