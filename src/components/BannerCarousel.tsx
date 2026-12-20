@@ -78,17 +78,17 @@ export function BannerCarousel({ banners }: { banners: StoreBanner[] }) {
               className="absolute inset-0 -z-10 h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.04]"
             />
 
-            <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4 lg:p-5">
-              <div className="liquid-glass w-fit max-w-[min(92%,460px)] px-5 py-4" data-refract={refract || undefined}>
-                <h2 className="liquid-glass-text text-base font-semibold leading-tight tracking-[-0.02em] sm:text-lg">{banner.title}</h2>
+            <div className="absolute inset-x-0 bottom-0 flex justify-center p-4 sm:p-6 lg:p-8">
+              <div className="liquid-glass w-[min(88%,560px)] max-w-full px-7 py-6 sm:px-9 sm:py-1 lg:px-10 lg:py-2" data-refract={refract || undefined}>
+                <h2 className="liquid-glass-text text-lg font-semibold leading-tight tracking-[-0.02em] sm:text-xl lg:text-2xl">{banner.title}</h2>
                 {banner.description && (
-                  <p className="liquid-glass-text liquid-glass-desc mt-1.5 line-clamp-2 max-w-[52ch] text-xs leading-[1.55] sm:text-sm">
+                  <p className="liquid-glass-text liquid-glass-desc mt-2 line-clamp-3 max-w-[52ch] text-sm leading-relaxed sm:text-base">
                     {banner.description}
                   </p>
                 )}
-                <span className="liquid-glass liquid-glass-pill liquid-glass-cta liquid-glass-text mt-3 inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold" data-refract={refract || undefined}>
+                <span className="liquid-glass liquid-glass-pill liquid-glass-cta liquid-glass-text mt-5 inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold">
                   {banner.button_label || 'Découvrir'}
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
                 </span>
               </div>
             </div>

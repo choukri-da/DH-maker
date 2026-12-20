@@ -26,8 +26,6 @@ function writeEmailDraft(value: string) {
 
 export default function AuthPage() {
   const router = useRouter();
-  const supabase = createClient();
-
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -51,6 +49,9 @@ export default function AuthPage() {
     setMessage(null);
 
     try {
+      // Create the browser client only on submit so nothing initializes while Next.js prerenders this page.
+      const supabase = createClient();
+
       if (isSignUp) {
         const { error } = await supabase.auth.signUp({ email: email.trim(), password });
         if (error) setMessage({ text: error.message, tone: 'error' });
@@ -67,8 +68,8 @@ export default function AuthPage() {
           router.refresh();
         }
       }
-    } catch {
-      setMessage({ text: 'Connexion impossible pour le moment. Réessayez dans un instant.', tone: 'error' });
+    } catch (error) {
+      setMessage({ text: error instanceof Error ? error.message : 'Connexion impossible pour le moment. Réessayez dans un instant.', tone: 'error' });
     } finally {
       setLoading(false);
     }
